@@ -4,186 +4,197 @@ Read this file to understand the order-to-delivery flow between the warehouse sy
 
 **How to read the labels**
 
-- **[S]** Stated by the product owner, in the demo script or in later requests. Later statements replace earlier ones. Treat as fact.
+- **[S]** Stated by the product owner. Later statements replace earlier ones; this file holds the latest. Treat as fact.
 - **[A]** Assumed while making the demo video. Not confirmed. Ask the product owner before building on it.
 
 Anything not covered here is unknown. See "Open questions" rather than guessing.
 
-**Latest corrections from the product owner [S].** These replace the original script:
-
-1. The truck driver and the delivery staff member are two different people. Delivery staff hand the goods to the driver.
-2. One driver can carry the goods of several trips.
-3. Orders are grouped in the WMS. The TMS inherits that grouping and does not create it. When stock is short, the WMS also does the regrouping.
-
 ## 1. Summary
 
-A warehouse picks, dispatches and delivers many orders every day. Two systems share the work:
+Three systems share the work. Orders, statuses and results pass between them, with no retyping of orders. [S]
 
-- **WMS** (warehouse management system): owns orders at creation, order groups, stock, picking, outbound checks and inventory. [S]
-- **TMS** (transport management system): owns delivery orders, trips, driver and delivery apps, and delivery results. [S]
+| System | Used by | Does [S] |
+| --- | --- | --- |
+| **WMS** | Warehouse team | Creates and groups orders; reserves stock; runs picking and outbound checks; records shipments; restocks returns |
+| **TMS on the web** | Dispatchers | Creates delivery orders; inherits order groups from the WMS; plans truck trips; sends delivery results to the WMS |
+| **TMS app** | Drivers and delivery staff | Accepts trips; confirms pickup and handover; records proof of delivery and cash; records exceptions with a reason |
 
-One flow connects them: order in the WMS → delivery order in the TMS → orders grouped, stock reserved and goods picked in the WMS, with the groups inherited by the TMS → trip planned in the TMS → goods delivered → result and returns back in the WMS. [S]
+One order, from creation to result [S]:
+
+1. Create order (WMS)
+2. Group orders (WMS)
+3. Create delivery orders (TMS web)
+4. Reserve, pick, check (WMS)
+5. Plan trip (TMS web, truck only)
+6. Pick up and deliver (TMS app)
+7. Collect results (TMS web)
+8. Restock returns (WMS)
 
 ## 2. Terms
 
 | Term | Meaning |
 | --- | --- |
-| Order | Customer order created in the WMS. Shown as `SO-xxxx` in the video [A: number format] |
-| Delivery order (DO) | Created by the TMS, one per order [S]. Shown as `DO-xxxx` [A: number format] |
-| Group | Set of orders made by the WMS for stock reservation and picking. The TMS inherits it [S] |
-| Trip | Set of truck delivery orders grouped by location in the TMS [S]. One driver can carry several trips [S]. Shown as `TR-xxx` [A: number format] |
+| Order | Created in the WMS. Shown as `SO-xxxx` in the video [A: number format] |
+| Delivery order (DO) | Created by the TMS from an order. Shown as `DO-xxxx` [A: number format] |
+| Order group | Orders grouped by the WMS, by delivery staff [S] |
+| MDO | Master delivery order: the group as the TMS inherits it. A group of delivery orders picked and handed over together [S] |
+| Trip | Truck delivery orders grouped by location in the TMS [S]. Shown as `TR-xxx` [A: number format] |
 | DC | Distribution center: the warehouse that has the trucks |
-| Drop-off point | Place in the city where the truck driver hands goods to delivery staff [S] |
-| COD | Cash on delivery, collected by delivery staff [S] |
+| Drop-off point | Place where a driver hands goods back to delivery staff [S] |
+| COD | Cash on delivery |
 
-**Group and trip are different things.** The WMS makes groups before picking, to reserve stock. The TMS makes trips after goods are ready, to plan transport. How the two relate is not specified.
+**An MDO and a trip are different things.** An MDO is made in the WMS before picking, by delivery staff. A trip is made in the TMS after goods are ready, by location, for trucks only.
 
 ## 3. Roles
 
-| Role | Uses | Does |
+**Drivers and delivery staff (NVGH) are different people.** [S]
+
+| Role | Uses | Does [S] |
 | --- | --- | --- |
-| Warehouse admin | WMS | Creates orders. The script shows an employee at the WMS screen as an order appears [S]; the role name is [A] |
-| Warehouse staff | WMS, handheld scanner | Pick, count, confirm ready, hand over at pickup, restock returns [S] |
-| Dispatcher | TMS | Plans trips, adjusts them, sends them to drivers [S] |
-| Truck driver | TMS app | A different person from the delivery staff. Accepts one or more trips, receives goods from delivery staff at the warehouse, drives to the drop-off point, hands goods over [S] |
-| Delivery staff (NVGH) | TMS app | A different person from the driver. Check goods at the warehouse, hand truck goods to the driver, accept goods at the drop-off point; deliver, take photos, collect cash, record exceptions [S] |
-| Customer | none | Receives goods, pays, may accept only part or return goods [S] |
+| Warehouse team | WMS | Creates and groups orders, picks, counts, restocks returns |
+| Dispatcher | TMS web | Reviews the recommended trips, adjusts them, sends them to drivers. Manages capacity when a driver carries several trips at once |
+| Delivery staff (NVGH) | TMS app | Accept MDOs, pick up goods at the warehouse, hand truck goods to the driver, deliver motorbike and drop-off orders, record results |
+| Truck driver | TMS app | Accepts trips, receives goods from delivery staff, drives to the drop-off point or the customer. Delivers on the direct route |
+| Customer | none | Receives goods, pays, may accept only part or return goods |
 
 ## 4. Main flow
 
-### Step 1. Order created
-- Orders are created in the WMS and sent to the TMS automatically, with no retyping. [S]
+### Step 1. Create the order (WMS)
+- Orders are created in the WMS and reach the TMS automatically. [S]
 
-### Step 2. Delivery order created
-- The TMS creates a delivery order for each order, with customer name, address, delivery date and status **New**. [S]
+### Step 2. Group the orders (WMS)
+- The WMS groups orders by delivery staff. [S]
+
+### Step 3. Create delivery orders (TMS web)
+- The TMS creates a delivery order for each order, with status **New**. [S] It shows customer, address and delivery date. [S]
+- The TMS inherits each WMS group as an MDO. It does not group these orders itself. [S]
 - Delivery staff can preview upcoming deliveries on their phones. [S]
 
-### Step 3. Grouping and stock reservation
-- The WMS groups the orders and reserves stock. [S]
-- The TMS inherits the groups from the WMS. It does not group orders itself at this step. [S]
-- Short stock: the WMS regroups the orders to fit, then the group is confirmed. [S]
-- How regrouping works: the order that cannot be filled moves to a "Next group" and the rest of its group goes ahead. [A]
-- The rule for forming groups is not specified. The location rule in step 6 is for trips, not for these groups.
+### Step 4. Reserve, pick, check (WMS)
+1. The WMS checks stock for the group. [S]
+2. The group is confirmed and its stock reserved, before picking starts. [S]
+3. Staff pick by group and scan each box. TMS status: **Picked**. [S]
+4. Staff count the goods and confirm. TMS status: **Ready to ship**. [S]
 
-### Step 4. Picking
-- Warehouse staff pick group by group and scan each box. [S]
-- When picking is done, the status in the TMS changes to **Picked** right away. [S]
+**If stock is short:** the short order waits for another group, and the rest of the group goes ahead. [S] The WMS does this regrouping. [S] The video also shows the order leaving its MDO in the TMS. [A]
 
-### Step 5. Outbound check
-- Staff count the goods in the outbound area and confirm. [S]
-- The delivery orders in the TMS change to **Ready for pickup**, so dispatchers know what can go out. [S]
+### Step 5. Plan the trip (TMS web, truck only)
+- Motorbike orders skip this step. Delivery staff accept the MDO in the TMS once it is Ready to ship. [S]
+- Motorbike or truck depends on the delivery staff. [S] So all orders in one MDO go by the same kind of vehicle. [A: inferred]
+- The TMS groups truck orders by location and recommends trips. The dispatcher decides. [S]
+- The recommendation is the **lowest-cost plan**. It considers [S]:
+  - latitude and longitude of each stop
+  - weight and volume limits of each truck
+  - trucks available, and how many to use
+  - delivery windows, driver hours, truck bans
+- The dispatcher can group automatically or by hand, adjust the trips, and send each trip to its driver in one click. [S]
+- One driver can carry several trips at once. In that case the **dispatcher** manages capacity. [S]
+- The driver sees the number of orders and the load, and accepts in the app. [S] The video shows several trips accepted together. [A]
 
-### Step 6. Trip planning
-1. **Split by vehicle.** Orders divide into motorbike and truck. [S] The rule that decides this is not specified.
-2. **Motorbike orders** go straight out for delivery, with no trip planning. [S]
-3. **Truck orders** are grouped into trips by location, using the latitude and longitude of each stop. [S]
-4. **Recommendation.** The TMS recommends how to group, based on truck size, how many trucks the DC has, and how many trucks should be used. [S]
-5. **Automatic or manual.** The user can let the system group automatically or do it manually. [S] In the video the manual mode starts from the recommended plan and the dispatcher drags orders between trips. [A]
-6. **Capacity.** Trips are planned against vehicle capacity. [S] Weight as the measure is [A].
-7. **Assign drivers.** One driver can carry the goods of several trips. [S] Capacity is then checked against the total of all trips on that truck. [A]
-8. **Send.** One click sends the trips to their drivers. [S]
+### Step 6. Pick up and deliver (TMS app)
 
-### Step 7. Driver accepts the trips
-- The driver sees the number of orders and the load size, and accepts in the app. [S]
-- With several trips, the video shows them accepted together, with totals. [A]
-- What happens if a driver declines is not specified.
+**Pickup.** Delivery staff check the goods at the warehouse and confirm. The WMS records the shipment as **Shipped**. [S] For truck goods, delivery staff hand the goods to the driver. [S]
 
-### Step 8. Pickup at the warehouse
-- Delivery staff count the goods with warehouse staff and tap **Pickup complete**. [S]
-- Small parcels go on motorbikes, larger boxes on the truck. [S]
-- For truck goods, delivery staff hand the goods to the driver. [S] No app confirmation for this handover was described.
-- The WMS records the shipment at the same moment, as **Shipped**. [S]
+**Three routes to the customer [S]:**
 
-### Step 9. Handover at the drop-off point (truck orders only)
-- The driver confirms arrival, unloads, and hands the goods to delivery staff. [S]
-- Delivery staff check and accept the orders. Both sides confirm in the app. [S]
+| Route | Trip planning | How goods move | Who delivers |
+| --- | --- | --- | --- |
+| Motorbike | Not needed | Delivery staff accept the MDO once it is Ready to ship | Delivery staff |
+| Truck to a drop-off point | Grouped by location | Driver hands goods back to delivery staff there; both confirm in the app | Delivery staff |
+| Truck to the customer | Grouped by location | Driver goes straight to the customer, with no drop-off point | Truck driver |
 
-### Step 10. Delivery to the customer
-In this order: check in on arrival, hand over the goods, take photos of the paperwork and goods as proof of delivery, confirm the cash collected. [S] The delivery order becomes **Completed**. [S]
+Each distribution center sets its truck stops: drop-off point or customer. [S]
 
-### Step 11. Exceptions at delivery
-Every case is recorded on the spot, with a reason. [S]
+**At the customer.** Same steps for delivery staff and for a driver who delivers [S]:
 
-| Case | What is recorded |
-| --- | --- |
-| Partial delivery | Edited delivered quantity and a reason; status **Partially delivered** [S] |
-| Return | A reason [S]; the final status is not specified |
-| New delivery date | A reason [S]; "New date" appears as a label in the video [A] |
+1. Check in: confirm arrival
+2. Hand over the goods
+3. Take photos of the paperwork and goods, as proof of delivery
+4. Confirm the cash on delivery collected
 
-The reason list in the video (Wrong item, Damaged box, Not needed) is [A].
+**When the delivery does not go to plan [S]:**
 
-### Step 12. Results back to the warehouse
+| Case | The app records | What happens next |
+| --- | --- | --- |
+| Partial delivery | The quantity delivered and a reason | Remaining goods go back into stock |
+| Return | A reason | Goods go back into stock |
+| New delivery date | A reason | The order goes back to trip planning |
+
+The reasons shown in the video (Wrong item, Damaged box, Not needed) are [A].
+
+**Cash.** Cash on delivery is handed in at the warehouse and reconciled with accounting. [S]
+
+### Steps 7 and 8. Collect results and restock returns
 - The TMS sends delivery results to the WMS. [S]
 - Returned goods are received, scanned and put back on the rack, so inventory matches reality. [S]
 
-## 5. Paths by vehicle
+## 5. Who holds the goods, by route
 
 ```text
-Common:     order (WMS) -> delivery order (TMS) -> group -> reserve stock (WMS)
-            -> pick -> check -> Ready for pickup
-
-Motorbike:  -> pickup by delivery staff ------------------------------> customer
-Truck:      -> trip planning -> driver accepts one or more trips
-            -> pickup by delivery staff -> handed to the driver -> loading
-            -> drop-off point -> delivery staff ----------------------> customer
-
-Both:       -> Completed / Partially delivered / return / new date
-            -> results and returned goods back to the WMS
+Motorbike:            warehouse -> delivery staff -> customer
+Truck to drop-off:    warehouse -> delivery staff -> driver -> delivery staff at drop-off -> customer
+Truck to customer:    warehouse -> delivery staff -> driver -> customer
 ```
 
-## 6. Delivery order statuses
+## 6. Statuses
 
-`New` → `Picked` → `Ready for pickup` → out for delivery → `Completed` or `Partially delivered`
+`New` → `Picked` → `Ready to ship` → `Completed` or `Partially delivered` [S]
 
-- `New`, `Picked`, `Ready for pickup`, `Completed` and `Partially delivered` are named in the script. [S]
-- `Shipped` is named as a **WMS** status set at pickup. [S] Its TMS counterpart is not specified.
-- "Picking", "Out for delivery", "Delivering" and "New date" are labels from the video only. [A]
-- This is not a full status model: there are no named statuses for returned, rescheduled, cancelled or failed deliveries.
+| Status | Meaning |
+| --- | --- |
+| New | The TMS has created the delivery order |
+| Picked | The warehouse has finished picking |
+| Ready to ship | Goods are counted and confirmed |
+| Completed | Delivered in full |
+| Partially delivered | Only part was accepted |
+
+- Returned, rescheduled, failed and cancelled orders each have their own status. [S] The exact names are not given.
+- `Shipped` is a **WMS** record made at pickup. [S] Its TMS counterpart is not given.
+- "Picking", "Delivering", "MDO accepted" and "New date" are labels from the video only. [A]
+- Older versions of the video (v1 to v3) say "Ready for pickup". That name is replaced by **Ready to ship**.
 
 ## 7. Data exchanged
 
-The script describes what moves, not how. Interface type, payloads and error handling are not specified. Rows are [S] unless marked.
+What moves is [S]. How it moves (interface, payloads, error handling) is not specified.
 
-| Direction | Trigger | Data |
+| Direction | When | Data |
 | --- | --- | --- |
-| WMS → TMS | Order created | The order: customer, address and delivery date appear on the resulting delivery order |
-| WMS → TMS | Orders grouped | Group of each order, which the TMS inherits. Whether the TMS receives groups before or after stock is confirmed is not specified; the video shows after [A] |
+| WMS → TMS | Order created and grouped | The order and its group |
+| WMS → TMS | Stock short | The order that leaves its group [A] |
 | WMS → TMS | Picking done | Picked |
-| WMS → TMS | Outbound check confirmed | Ready for pickup |
-| TMS → WMS | Pickup complete | Shipment recorded |
-| TMS → WMS | Delivery finished | Delivery results; returned goods and quantities [A: quantities] |
-| TMS → driver app | Trips sent | One or more trips, number of orders, load size |
+| WMS → TMS | Count confirmed | Ready to ship |
+| TMS → WMS | Pickup confirmed | Shipment, recorded as Shipped |
+| TMS → WMS | Delivery finished | Delivery results and returned goods |
+| TMS web → app | Trip sent | Trip, number of orders, load |
+| App → TMS web | At each stop | Check-in, photos, quantities, reasons, cash |
 
-Trip planning also needs each stop's latitude and longitude, and the DC's trucks by size and number. [S] Where that data comes from is not specified.
+## 8. Worked example in the video (sample data only)
 
-## 8. Worked example (sample data only)
+All values are invented. Do not use them as defaults or rules. The slide deck uses a different sample plan.
 
-All values are invented for the video. Do not use them as defaults or rules.
-
-- 12 delivery orders, `DO-2041` to `DO-2052`: 3 by motorbike, 9 by truck.
-- Trucks at the DC: three 1-ton, two 2-ton, one 5-ton. The TMS recommends using 2 of 6: one 1-ton and one 2-ton.
-- Automatic plan: driver 1 (1-ton truck, 70% full) carries `TR-018` with 3 orders. Driver 2 (2-ton truck, 99% full) carries two trips, `TR-019` with 2 orders and `TR-020` with 4 orders.
-- The dispatcher moves `DO-2046` from `TR-020` to `TR-018`. Result: driver 1 has 4 orders, 920 kg, 92%; driver 2 has 5 orders in two trips, 1,760 kg, 88%.
-- At delivery, `DO-2043` is partially delivered: 2 of 3 boxes accepted, 1 returned to stock.
+- MDO 1 has `DO-2041` to `DO-2043` and goes by motorbike.
+- `SO-1049` is short on stock, so it waits. The rest of its group goes ahead.
+- Nine truck orders form three trips. The DC has three 1-ton, two 2-ton and one 5-ton truck; the TMS recommends using 2 of 6.
+- Automatic plan: driver 1 (1-ton, 70% full) has `TR-018`. Driver 2 (2-ton, 99% full) has `TR-019` and `TR-020`.
+- The dispatcher moves `DO-2047` from `TR-020` to `TR-018`: driver 1 is at 920 kg, 92%; driver 2 at 1,760 kg, 88%.
+- `DO-2043` is partially delivered: 2 of 3 boxes accepted, 1 returned to stock.
 
 ## 9. Open questions
 
-1. What rule sends an order to motorbike or truck: size, weight, distance, order type?
-2. What rule does the WMS use to form groups, and how exactly does regrouping work when stock is short? Does a WMS group limit which orders can share a trip?
-3. What does the trip recommendation optimize: fewest trucks, shortest distance, lowest cost, or balanced loads?
-4. Is capacity measured by weight, volume, number of boxes, or a mix? Is there a maximum fill level?
-5. Do delivery time windows, driver hours or road limits for trucks affect trips?
-6. Is a trip's stop the customer's address or the drop-off point? The request groups by location, while the script has trucks deliver to a drop-off point and not to customers. The video maps one stop per order.
-7. Can manual changes exceed capacity, or does the system block them?
-8. What happens when a driver declines, or goods are missing at pickup or handover?
-9. Which statuses cover returns, new delivery dates, failed deliveries and cancellations? Does a rescheduled order go back through trip planning?
-10. How is collected cash handed in and reconciled?
-11. Is the handover from delivery staff to driver at the warehouse confirmed in the app, and by whom?
-12. Is the delivery staff member at the drop-off point the same person who handed the goods to the driver at the warehouse?
-13. When one driver carries several trips, does each trip have its own drop-off point and its own delivery staff member?
+1. How are orders assigned to delivery staff before the WMS groups them: area, fixed customers, workload?
+2. When an order waits for another group, how is the next group chosen, and does it stay with the same delivery staff member?
+3. Which costs count in the lowest-cost plan: distance, fuel, cost per truck, driver time?
+4. Can a trip mix orders from several MDOs? The video assumes it can.
+5. Do manual changes that go over capacity or break a delivery window get blocked, or only flagged?
+6. What happens when a driver declines a trip, or goods are missing at pickup or handover?
+7. Is the handover from delivery staff to driver at the warehouse confirmed in the app, and by whom?
+8. Is the delivery staff member at the drop-off point the same person who handed the goods to the driver?
+9. A motorbike order with a new delivery date also "goes back to trip planning", but motorbike orders skip that step. Does it go back to grouping instead?
+10. What are the exact names of the returned, rescheduled, failed and cancelled statuses?
+11. Who records the cash handed in at the warehouse, in which system, and what happens if the amounts differ?
 
 ## 10. Related files
 
 - `source/TMS_demo_script.md`: script of the demo video, scene by scene
-- `video-tms/renders/tms-demo-v3.mp4`: the current video (2:44)
+- `video-tms/renders/tms-demo-v4.mp4`: the current video (3:11)
 - `PROGRESS.md`: how to rebuild the video

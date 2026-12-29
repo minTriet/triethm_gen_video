@@ -1,4 +1,4 @@
-"""TMS demo video (English, 14 scenes) -> ./video-tms
+"""TMS demo video (English, 15 scenes) -> ./video-tms
 Run: python3 tools/tms_audio.py voice && python3 tools/build_tms.py && python3 tools/tms_audio.py music <TOTAL>
 Script: source/TMS_demo_script.md. Timing comes from the recorded sentences (tools/tms_timing.json)."""
 import json, os, sys
@@ -108,44 +108,66 @@ def s3(S):
     return body, js, [(p, "notification", .28)]
 
 
-# ================================================================ 4. Grouping + stock check (WMS groups, TMS inherits)
-def s4(S):
+# ---------------------------------------------------------------- shared by scenes 15 and 4: group tiles
+GCOL = ["#DCEBFB", "#DDF3E6", "#FFEBD2"]
+GX = lambda g: 122 + g * 244
+
+
+def tile(pre, g, title, code, left, op=1):
+    """One group: ids {pre}-g{g}, {pre}-f{g} (frame), {pre}-c{n} (chips)."""
+    chips = "".join(f'<div id="{pre}-c{g*3+k}" class="card" style="left:12px;top:{70 + k*84}px;width:204px;height:72px;background:{GCOL[g]}">{code}{41 + g*3 + k}</div>' for k in range(3))
+    return (f'<div id="{pre}-g{g}" class="abs" style="left:{left}px;top:280px;width:228px;height:334px;opacity:{op}"><div id="{pre}-f{g}" class="abs" style="inset:0;border:4px solid {INK};border-radius:20px;background:#F7F9FC">'
+            f'<div style="text-align:center;font-size:30px;font-weight:900;margin-top:8px">{title} {g+1}</div></div>{chips}{ok(f"{pre}-ok{g}", 180, -28, 68)}</div>')
+
+
+# ================================================================ 15 (plays third). Group by delivery staff -> MDO
+def s15(S):
     T, D = S.T, S.D
-    MX, DX = 90, 960                      # WMS monitor x, distance to the TMS monitor
+    MX, DX = 90, 960
     body = svg(office_bg() + ground())
-    body += mon("s4-m1", MX, 180, 780, 640, "Group orders, reserve stock", "", "WMS") + mon("s4-m2", MX + DX, 180, 780, 640, "Order groups")
-    body += svg(link("s4-l1", 840, 400, 1080, 400, 60))
-    gx = lambda g: 122 + g * 244
-    cols = ["#DCEBFB", "#DDF3E6", "#FFEBD2"]
+    body += mon("s15-m1", MX, 180, 780, 640, "Group by delivery staff", "", "WMS") + mon("s15-m2", MX + DX, 180, 780, 640, "Master delivery orders")
+    body += svg(link("s15-l", 840, 400, 1080, 400, 60) + "".join(fig(f"s15-p{g}", "delivery", GX(g) + 114, 792, .98) for g in range(3)))
+    body += "".join(tile("s15a", g, "Group", "SO-10", GX(g)) + tile("s15b", g, "MDO", "DO-20", GX(g) + DX, 0) for g in range(3))
+    body += (f'<div id="s15-in" class="abs" style="left:{GX(0)+DX}px;top:654px;width:716px;opacity:0"><div class="card" style="position:relative;height:84px;font-size:34px;gap:16px;border-color:{TMS}">{check(52)}Inherited from the WMS</div></div>')
     # scattered start: a loose shuffled grid, kept inside the WMS screen
     spot = [(4, -7), (0, 8), (8, -5), (2, 6), (6, -9), (1, -6), (3, 9), (7, 5), (5, -8)]
-    frame = lambda i, g, o: f'<div id="{i}" class="abs" style="inset:0;border:4px solid {INK};border-radius:20px;background:#F7F9FC;opacity:{o}"><div style="text-align:center;font-size:30px;font-weight:900;margin-top:8px">Group {"ABC"[g]}</div></div>'
-    for g in range(3):
-        chip = lambda k, pre, i: f'<div {i} class="card" style="left:12px;top:{70 + k*84}px;width:204px;height:72px;background:{cols[g]}">{pre}{41 + g*3 + k}</div>'
-        own = "".join(chip(k, "SO-10", f'id="s4-c{g*3+k}"') for k in range(3))
-        copy = "".join(chip(k, "DO-20", f'id="s4-d{g*3+k}"') for k in range(3 if g < 2 else 2))      # same groups, seen as delivery orders
-        body += f'<div id="s4-g{g}" class="abs" style="left:{gx(g)}px;top:280px;width:228px;height:334px">{frame(f"s4-f{g}", g, 0)}{own}{ok(f"s4-ok{g}", 180, -28, 68)}</div>'
-        body += f'<div id="s4-t{g}" class="abs" style="left:{gx(g)+DX}px;top:280px;width:228px;height:334px;opacity:0">{frame(f"s4-e{g}", g, 1)}{copy}</div>'
-    body += (f'<div id="s4-gd" class="abs" style="left:{gx(1)}px;top:640px;width:472px;height:112px;border:4px dashed #8C96A3;border-radius:20px;opacity:0"><div class="lbl" style="position:absolute;left:24px;top:32px">Next group</div></div>')
-    body += (f'<div id="s4-warn" class="abs" style="left:{gx(0)}px;top:654px;width:228px;opacity:0"><div class="card" style="position:relative;height:84px;border-color:{RED};color:{RED};font-size:32px">Low stock</div></div>')
-    body += (f'<div id="s4-in" class="abs" style="left:{gx(0)+DX}px;top:654px;width:716px;opacity:0"><div class="card" style="position:relative;height:84px;font-size:34px;gap:16px;border-color:{TMS}">{check(52)}Inherited from the WMS</div></div>')
     js = ""
     for i, (cell, r) in enumerate(spot):
         g, k = divmod(i, 3); c, q = cell % 3, cell // 3
-        x = 135 + c * 245 + (q % 2) * 20 - (gx(g) + 12); y = 300 + q * 165 + (c % 2) * 35 - (280 + 70 + k * 84)
-        js += fr(f"#s4-c{i}", T[0] + .2 + i * .05, .7, {"x": x, "y": y, "rotation": r}, {"x": 0, "y": 0, "rotation": 0}, "power3.inOut")
-    for g in range(3): js += fade(f"#s4-f{g}", T[0] + .85 + g * .1, 1, .3)
-    c = max(S.at(0, .62), T[0] + 1.5)
-    js += pop("#s4-ok0", c) + pop("#s4-ok1", c + .4)
-    w = T[1]
-    js += pop("#s4-warn", w) + to("#s4-c8", w, .2, "none", borderColor=RED)
-    b = max(S.at(1, .5), w + 1.2)
-    js += fade("#s4-gd", b, 1, .25) + to("#s4-c8", b + .25, .55, "power2.inOut", x=-32, y=138, borderColor=INK) + fade("#s4-warn", b + 1.0, 0, .2) + pop("#s4-ok2", b + .95)
-    n = T[2] + .05
-    js += link_js("s4-l1", n, 1.0, .7)
-    for g in range(3): js += fr(f"#s4-t{g}", n + .35 + g * .25, .7, {"opacity": 0, "x": -260}, {"opacity": 1, "x": 0}, "power3.out")
-    js += pop("#s4-in", n + 1.75)
-    return body, js, [(c, "ping", .25), (w, "error", .16), (n + 1.75, "chime", .22)]
+        x = 135 + c * 245 + (q % 2) * 20 - (GX(g) + 12); y = 290 + q * 105 + (c % 2) * 14 - (280 + 70 + k * 84)
+        js += fr(f"#s15a-c{i}", T[0] + .5 + i * .05, .75, {"x": x, "y": y, "rotation": r}, {"x": 0, "y": 0, "rotation": 0}, "power3.inOut")
+    for g in range(3):
+        js += fr(f"#s15a-f{g}", T[0] + 1.25 + g * .1, .3, {"opacity": 0}, {"opacity": 1}, "none")
+        js += show(f"#s15-p{g}", .45 + g * .12, .3, 20)
+    n = T[1] + .1
+    js += link_js("s15-l", n, 1.0, 1.0)
+    for g in range(3): js += fr(f"#s15b-g{g}", n + .4 + g * .3, .7, {"opacity": 0, "x": -260}, {"opacity": 1, "x": 0}, "power3.out")
+    e = S.at(1, .62)
+    js += pop("#s15-in", e)
+    for g in range(3): js += press(f"#s15b-g{g}", e + .5 + g * .15)
+    return body, js, [(T[0] + 1.3, "ping", .22), (e, "chime", .22)]
+
+
+# ================================================================ 4. Stock check and reservation
+def s4(S):
+    T, D = S.T, S.D
+    MX, DX = 90, 960
+    body = svg(office_bg() + ground())
+    body += mon("s4-m1", MX, 180, 780, 640, "Check and reserve stock", "", "WMS") + mon("s4-m2", MX + DX, 180, 780, 640, "Master delivery orders")
+    body += "".join(tile("s4a", g, "Group", "SO-10", GX(g)) + tile("s4b", g, "MDO", "DO-20", GX(g) + DX) for g in range(3))
+    body += (f'<div id="s4-gd" class="abs" style="left:{GX(1)}px;top:640px;width:472px;height:112px;border:4px dashed #8C96A3;border-radius:20px;opacity:0"><div class="lbl" style="position:absolute;left:24px;top:32px">Waiting</div></div>')
+    body += (f'<div id="s4-warn" class="abs" style="left:{GX(0)}px;top:654px;width:228px;opacity:0"><div class="card" style="position:relative;height:84px;border-color:{RED};color:{RED};font-size:32px">Low stock</div></div>')
+    body += (f'<div id="s4-in" class="abs" style="left:{GX(0)+DX}px;top:654px;width:716px;opacity:0"><div class="card" style="position:relative;height:84px;font-size:34px;gap:16px;border-color:{TMS}">{check(52)}Stock reserved, picking can start</div></div>')
+    c = S.at(0, .6)
+    js = pop("#s4a-ok0", c) + pop("#s4a-ok1", c + .45)
+    w = T[1] + .1
+    js += pop("#s4-warn", w) + to("#s4a-c8", w, .2, "none", borderColor=RED)
+    b = S.at(1, .5)
+    js += "tl.set('#s4a-g2',{zIndex:3},0);\n" + fade("#s4-gd", b, 1, .25) + to("#s4a-c8", b + .25, .55, "power2.inOut", x=-32, y=138, borderColor=INK)
+    js += fade("#s4b-c8", b + .6, 0, .35) + fade("#s4-warn", max(b + 1.3, w + 2.1), 0, .2)
+    g = T[2] + .15
+    js += pop("#s4a-ok2", g) + pop("#s4-in", g + .5)
+    return body, js, [(c, "ping", .25), (w, "error", .16), (g, "chime", .22)]
 
 
 # ================================================================ 5. Picking
@@ -160,7 +182,7 @@ def s5(S):
         w += f'<g id="s5-b{i}">{carton(x-46, shelf-72, 92, 72)}{barcode(x-24, shelf-46, 48, 26)}</g>'
         w += carton(x - 128, shelf - 60, 76, 60) + carton(x + 52, shelf - 60, 76, 60)
     s = 1.3
-    cart = st.trolley("s5-k", "Group A", 6).replace('id="s5-k-code"', 'id="s5-k-code" transform="translate(98,-6)"')
+    cart = st.trolley("s5-k", "Group 1", 6).replace('id="s5-k-code"', 'id="s5-k-code" transform="translate(98,-6)"')
     w += f'<g transform="translate({stops[0]-560},{FY})"><g id="s5-mv"><g transform="translate(76,0) scale({s})">{cart}</g></g></g>'
     w += fig("s5-w", "wh_m", stops[0] - 560, pose=PUSH, hand=pda_svg("s5-w"))
     for i, x in enumerate(bx):
@@ -168,7 +190,7 @@ def s5(S):
         w += scan(f"s5-l{i}", hx, hy, x, shelf - 32)
     body = svg(w)
     body += (f'<div id="s5-st" class="abs" style="left:1330px;top:56px;width:500px;height:150px"><div class="card" style="position:relative;width:100%;height:100%;display:block;overflow:hidden">'
-             f'<div class="hd" style="background:{TMS};height:52px"><b>TMS</b><span>Group A</span></div><div class="row" style="top:64px;height:66px;border:0;font-size:32px">Status{tag("s5-t0","Picking",AMBER)}{tag("s5-t1","Picked",GREEN,0)}</div></div></div>')
+             f'<div class="hd" style="background:{TMS};height:52px"><b>TMS</b><span>MDO 1</span></div><div class="row" style="top:64px;height:66px;border:0;font-size:32px">Status{tag("s5-t0","Picking",AMBER)}{tag("s5-t1","Picked",GREEN,0)}</div></div></div>')
     js = ""
     for i in range(3): js += f'tl.set("#s5-k-k{i}",{{opacity:1}},0);\n'
     off = 560
@@ -212,7 +234,7 @@ def s6(S):
     body += f'<div id="s6-ok" class="abs" style="left:390px;top:440px;width:300px;height:92px;opacity:0"><div class="card" style="position:relative;width:100%;height:100%;font-size:36px;gap:14px">{check(54)}8 of 8</div></div>'
     rows = ""
     for i in range(4):
-        rows += row(f"s6-r{i}", 24 + i * 100, f"<b>{ORDERS[i][0]}</b>" + tag(f"s6-a{i}", "Picked", AMBER) + tag(f"s6-b{i}", "Ready for pickup", GREEN, 0), 84, extra="font-size:32px")
+        rows += row(f"s6-r{i}", 24 + i * 100, f"<b>{ORDERS[i][0]}</b>" + tag(f"s6-a{i}", "Picked", AMBER) + tag(f"s6-b{i}", "Ready to ship", GREEN, 0), 84, extra="font-size:32px")
     body += mon("s6-m", 1090, 170, 740, 520, "Delivery orders", f'<div class="pn">{rows}</div>')
     js, step = "", .27
     for i in range(8):
@@ -225,8 +247,10 @@ def s6(S):
 
 
 # ================================================================ 7. Planning the trips
-LL = {"2042": (10.8040, 106.6900), "2043": (10.8065, 106.7030), "2044": (10.7950, 106.6975), "2046": (10.7870, 106.7080),
-      "2048": (10.7700, 106.7000), "2049": (10.7745, 106.7120), "2050": (10.7640, 106.7080), "2051": (10.7625, 106.7200), "2052": (10.7735, 106.7215)}
+LL = {"2044": (10.8040, 106.6900), "2045": (10.8065, 106.7030), "2046": (10.7950, 106.6975), "2047": (10.7870, 106.7080),
+      "2048": (10.7700, 106.7000), "2053": (10.7745, 106.7120), "2050": (10.7640, 106.7080), "2051": (10.7625, 106.7200), "2052": (10.7735, 106.7215)}
+LL = dict(sorted(LL.items()))
+MOTO = ["2041", "2042", "2043"]                        # MDO 1: one delivery staff member, one kind of vehicle
 DC_LL = (10.7800, 106.6720)
 BLUE7, ORG7, PUR7 = "#2F7DE1", "#E8650A", "#7C4DCC"
 
@@ -241,7 +265,7 @@ def s7(S):
     P = {k: XY(v) for k, v in LL.items()}
     dc = XY(DC_LL)
     # --- beat 1: motorbike / truck columns
-    moto, trk = ["2041", "2045", "2047"], list(LL)
+    moto, trk = MOTO, list(LL)
     colbg = lambda x, w, t: f'<div class="abs" style="left:{x}px;top:18px;width:{w}px;height:656px;border-radius:18px;background:#F1F4F8"><div style="font-size:38px;font-weight:900;padding:16px 26px">{t}</div></div>'
     split = colbg(20, 400, "Motorbike") + colbg(444, 1018, "Truck")
     k = 0
@@ -256,7 +280,7 @@ def s7(S):
         sx, sy = 60 + (k % 4) * 350, 130 + (k // 4) * 170      # unsorted start grid
         js += fr(f"#s7-c{n}", .55 + k * .05, .7, {"x": sx - x, "y": sy - y, "rotation": (-4, 3, -2, 4)[k % 4]}, {"x": 0, "y": 0, "rotation": 0}, "power3.inOut")
         k += 1
-    split += f'<div id="s7-go" class="btn abs" style="left:50px;top:440px;width:340px;background:{GREEN};font-size:32px;opacity:0">Out for delivery</div>'
+    split += f'<div id="s7-go" class="btn abs" style="left:50px;top:440px;width:340px;background:{GREEN};font-size:32px;opacity:0">MDO accepted</div>'
     # --- beat 2: map
     m = f'<svg class="abs" style="left:0;top:0" width="860" height="{CH}" viewBox="0 0 860 {CH}"><rect width="860" height="{CH}" fill="#EAF0E4"/>'
     m += f'<path d="M700,-20 C640,120 800,220 760,330 S820,520 790,{CH+20} H880 V-20 Z" fill="#BFDDF2"/>'
@@ -264,11 +288,11 @@ def s7(S):
         m += f'<path d="{d}" stroke="#fff" stroke-width="14" fill="none"/>'
     pts = lambda ks: " ".join(f"{P[q][0]:.0f},{P[q][1]:.0f}" for q in ks)
     hull = lambda hid, ks, c: f'<g id="{hid}" opacity="0"><polygon points="{pts(ks)}" fill="{c}" stroke="{c}" stroke-width="92" stroke-linejoin="round"/></g>'
-    m += hull("s7-hA0", ["2042", "2043", "2044"], BLUE7) + hull("s7-hA1", ["2042", "2043", "2046", "2044"], BLUE7)
-    m += hull("s7-hB", ["2048", "2050"], ORG7) + hull("s7-hC0", ["2046", "2052", "2051", "2049"], PUR7) + hull("s7-hC1", ["2049", "2052", "2051"], PUR7)
+    m += hull("s7-hA0", ["2044", "2045", "2046"], BLUE7) + hull("s7-hA1", ["2044", "2045", "2047", "2046"], BLUE7)
+    m += hull("s7-hB", ["2048", "2050"], ORG7) + hull("s7-hC0", ["2047", "2052", "2051", "2053"], PUR7) + hull("s7-hC1", ["2053", "2052", "2051"], PUR7)
     line = lambda i, p, c: f'<polyline id="{i}" points="{" ".join(f"{a:.0f},{b:.0f}" for a, b in p)}" fill="none" stroke="{c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 15" opacity="0"/>'
-    m += line("s7-rA", [dc, P["2042"], P["2043"], P["2044"]], BLUE7) + line("s7-rA2", [P["2044"], P["2046"]], BLUE7)
-    m += line("s7-rB", [dc, P["2048"], P["2050"]], ORG7) + line("s7-rC", [P["2050"], P["2051"], P["2052"], P["2049"]], PUR7) + line("s7-rC2", [P["2049"], P["2046"]], PUR7)
+    m += line("s7-rA", [dc, P["2044"], P["2045"], P["2046"]], BLUE7) + line("s7-rA2", [P["2046"], P["2047"]], BLUE7)
+    m += line("s7-rB", [dc, P["2048"], P["2050"]], ORG7) + line("s7-rC", [P["2050"], P["2051"], P["2052"], P["2053"]], PUR7) + line("s7-rC2", [P["2053"], P["2047"]], PUR7)
     m += (f'<g transform="translate({dc[0]:.0f},{dc[1]:.0f})"><rect x="-44" y="-40" width="88" height="66" rx="10" fill="{INK}"/><path d="M-54,-36 L0,-72 L54,-36 Z" fill="{INK}"/>'
           f'<text y="10" text-anchor="middle" font-family="{FONT}" font-weight="900" font-size="36" fill="#fff">DC</text></g>')
     for n, (x, y) in P.items():
@@ -283,19 +307,20 @@ def s7(S):
     fleet = [("1-ton truck", 3, 1, .62), ("2-ton truck", 2, 1, .8), ("5-ton truck", 1, 0, 1.0)]
     pb = f'<div class="abs" style="left:{PX}px;top:20px;font-size:34px;font-weight:900">Trucks at this DC</div>'
     for i, (nm, av, use, sc) in enumerate(fleet):
-        ic = (f'<svg class="abs" style="left:14px;top:14px" width="140" height="92" viewBox="0 0 140 92"><g transform="translate({70-66*sc:.0f},88) scale({sc})"><rect x="2" y="-78" width="88" height="62" rx="4" fill="#fff" stroke="{INK}" stroke-width="5"/>'
+        ic = (f'<svg class="abs" style="left:14px;top:2px" width="140" height="92" viewBox="0 0 140 92"><g transform="translate({70-66*sc:.0f},88) scale({sc})"><rect x="2" y="-78" width="88" height="62" rx="4" fill="#fff" stroke="{INK}" stroke-width="5"/>'
               f'<path d="M90,-56 h22 l18,20 v20 h-40 Z" fill="#BFD8F5" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="26" cy="-14" r="12" fill="{INK}"/><circle cx="106" cy="-14" r="12" fill="{INK}"/></g></svg>')
         col = GREEN if use else "#5A6880"
-        pb += (f'<div id="s7-f{i}" class="abs" style="left:{PX}px;top:{80+i*136}px;width:{PW}px;height:122px;border:4px solid #DDE3EC;border-radius:16px;background:#fff;opacity:0">{ic}'
-               f'<div class="abs" style="left:170px;top:14px;font-size:36px;font-weight:900">{nm}</div><div class="abs lbl" style="left:170px;top:64px;font-size:30px">{av} available</div>'
-               f'<div id="s7-u{i}" class="abs" style="right:18px;top:29px;height:56px;line-height:56px;padding:0 24px;border-radius:28px;background:{col};color:#fff;font-size:32px;font-weight:900;opacity:0">{"Use 1" if use else "Skip"}</div></div>')
-    pb += (f'<div id="s7-rec" class="abs" style="left:{PX}px;top:502px;width:{PW}px;height:166px;border-radius:20px;background:{TMS};color:#fff;padding:22px 28px;opacity:0"><div style="font-size:32px;font-weight:700">Recommended</div>'
+        pb += (f'<div id="s7-f{i}" class="abs" style="left:{PX}px;top:{76+i*112}px;width:{PW}px;height:102px;border:4px solid #DDE3EC;border-radius:16px;background:#fff;opacity:0">{ic}'
+               f'<div class="abs" style="left:170px;top:6px;font-size:34px;font-weight:900">{nm}</div><div class="abs lbl" style="left:170px;top:50px;font-size:28px">{av} available</div>'
+               f'<div id="s7-u{i}" class="abs" style="right:18px;top:19px;height:56px;line-height:56px;padding:0 24px;border-radius:28px;background:{col};color:#fff;font-size:32px;font-weight:900;opacity:0">{"Use 1" if use else "Skip"}</div></div>')
+    pb += f'<div id="s7-chk" class="abs lbl" style="left:{PX}px;top:416px;width:{PW}px;line-height:1.35;opacity:0"><b style="color:{INK}">Also checked:</b> weight, volume, delivery windows, driver hours, truck bans</div>'
+    pb += (f'<div id="s7-rec" class="abs" style="left:{PX}px;top:512px;width:{PW}px;height:156px;border-radius:20px;background:{TMS};color:#fff;padding:18px 28px;opacity:0"><div style="font-size:32px;font-weight:700">Recommended: lowest cost</div>'
            f'<div style="font-size:50px;font-weight:900;line-height:1.3">Use 2 of 6 trucks</div></div>')
     # right panel c: the two trips
     seg = lambda i, x, t: f'<div class="abs" style="left:{x}px;top:0;width:286px;height:60px;line-height:60px;text-align:center;font-size:32px;font-weight:900">{t}</div>'
     pc = (f'<div class="abs" style="left:{PX}px;top:14px;width:{PW}px;height:60px;border-radius:30px;background:#DDE3EC"><div id="s7-sw" class="abs" style="left:4px;top:4px;width:284px;height:52px;border-radius:26px;background:#fff;border:3px solid {INK}"></div>'
           + seg(0, 3, "Automatic") + seg(1, 291, "Manual") + "</div>")
-    TA, TB, TC = ["2042", "2043", "2044"], ["2048", "2050"], ["2049", "2051", "2052", "2046"]
+    TA, TB, TC = ["2044", "2045", "2046"], ["2048", "2050"], ["2053", "2051", "2052", "2047"]
     CARD = [(94, 192, "Driver 1 · 1-ton truck", BLUE7, "70%", "92%"), (304, 278, "Driver 2 · 2-ton truck", INK, "99%", "88%")]
     ROWY = [94 + 106, 304 + 106, 304 + 188]             # one row per trip; driver 2 carries two trips
     slot = lambda t, i: (PX + 158 + i * 104, ROWY[t])
@@ -315,7 +340,7 @@ def s7(S):
     body = svg(office_bg() + ground() + fig("s7-d", "dispatcher", 165, scale=1.8)) + mon("s7-m", MX, MY, MW, MH, "Trip planning", content) + cursor("s7-c")
     # ---------------- motion
     js += pose("s7-d", .3, {"armR": (-112, 6)}, .5)
-    g = S.at(0, .5)
+    g = S.at(0, .62)
     js += pop("#s7-go", g)
     for i, n in enumerate(moto): js += to(f"#s7-c{n}", g + i * .08, .25, "power1.out", backgroundColor="#DDF3E6")
     a = T[1] - .1                                       # map + coordinates
@@ -330,11 +355,12 @@ def s7(S):
     f = T[2] - .1                                       # fleet
     js += fade("#s7-pa", f, 0, .2) + fade("#s7-pb", f + .15, 1, .2)
     for i in range(3): js += show(f"#s7-f{i}", f + .25 + i * .3, .3, 20)
-    r = S.at(2, .48)
+    js += show("#s7-chk", S.at(2, .24), .3, 14)
+    r = S.at(2, .62)
     js += pop("#s7-rec", r)
     for i in range(3):
-        js += pop(f"#s7-u{i}", r + .75 + i * .3)
-        js += to(f"#s7-f{i}", r + .75 + i * .3, .25, "none", **({"borderColor": GREEN, "backgroundColor": "#EDF9F1"} if i < 2 else {"borderColor": "#C3CCD8"}))
+        js += pop(f"#s7-u{i}", r + .5 + i * .22)
+        js += to(f"#s7-f{i}", r + .5 + i * .22, .25, "none", **({"borderColor": GREEN, "backgroundColor": "#EDF9F1"} if i < 2 else {"borderColor": "#C3CCD8"}))
     p = T[3] - .15                                      # trips: automatic
     js += fade("#s7-pb", p, 0, .2) + fade("#s7-pc", p + .15, 1, .25)
     for t, (v0, v1) in enumerate(((.70, .92), (.99, .88))): js += fr(f"#s7-bar{t}", p + .2, .7, {"scaleX": 0}, {"scaleX": v0}, "power2.out")
@@ -345,9 +371,9 @@ def s7(S):
     cx, cy = ox + x0 + 62, oy + y0 + 34
     js += fr("#s7-c", h - .15, .45, {"opacity": 0, "x": cx + 60, "y": cy + 130}, {"opacity": 1, "x": cx, "y": cy})
     d = h + .5
-    js += "tl.set('#s7-k2046',{zIndex:5},0);\n" + to("#s7-k2046", d, .85, x=x1 - x0, y=y1 - y0) + to("#s7-c", d, .85, x=cx + x1 - x0, y=cy + y1 - y0)
+    js += "tl.set('#s7-k2047',{zIndex:5},0);\n" + to("#s7-k2047", d, .85, x=x1 - x0, y=y1 - y0) + to("#s7-c", d, .85, x=cx + x1 - x0, y=cy + y1 - y0)
     e = d + .85
-    js += to("#s7-k2046", e, .2, "none", backgroundColor="#DCEBFB") + to("#s7-pf2046", e, .25, "none", fill=BLUE7)
+    js += to("#s7-k2047", e, .2, "none", backgroundColor="#DCEBFB") + to("#s7-pf2047", e, .25, "none", fill=BLUE7)
     js += to("#s7-hA0", e, .3, "none", opacity=0) + to("#s7-hC0", e, .3, "none", opacity=0) + to("#s7-hA1", e, .3, "none", opacity=.26) + to("#s7-hC1", e, .3, "none", opacity=.26)
     js += fade("#s7-rC2", e, 0, .2) + fade("#s7-rA2", e + .1, 1, .25)
     for t, v1 in enumerate((.92, .88)): js += to(f"#s7-bar{t}", e, .4, "power2.out", scaleX=v1) + fade(f"#s7-q{t}a", e, 0, .1) + fade(f"#s7-q{t}b", e + .1, 1, .15)
@@ -476,10 +502,22 @@ def s10(S):
         js += to(f"#s10-b{i}", t, .75, "power1.inOut", x=0) + to(f"#s10-b{i}", t, .3, "power1.out", y=FY - 300 - y0) + to(f"#s10-b{i}", t + .3, .45, "power2.in", y=0)
     js += pose("s10-d", 5.2, {"armL": REST["armL"]}, .35)
     js += pose("s10-o", 5.3, {"armL": (-60, -30)}, .3)
-    a = max(5.9, S.at(0, .9))
+    a = max(5.7, S.at(0, .9))
     js += pose("s10-o", a, {"armL": REST["armL"]}, .3) + show("#s10-n2", a, .3, 24)
     js += pop("#s10-n1-ok", S.at(1, .15)) + tap("s10-d", S.at(1, 0)) + pop("#s10-n2-ok", S.at(1, .45)) + tap("s10-o", S.at(1, .3))
-    return body, js, [(2.0, "ping", .26), (S.at(1, .45), "chime", .24)]
+    # second way: straight to the customer, the driver delivers
+    w = sky(gid="s10sky2") + skyline() + ground() + shop(60, 760, "Bao Cafe", awn="#3FA796")
+    w += truck("s10-t2", 1080, scale=1.6) + fig("s10-c2", "shop_m", 420, scale=1.6) + fig("s10-d2", "driver", 960, scale=1.6, flip=True, box=True, pose=CARRY)
+    w += f'<g id="s10-x2" opacity="0">{carton(500, FY-78, 104, 78)}</g>'
+    body += f'<div id="s10-two" class="abs" style="inset:0;opacity:0">{svg(w)}{note("s10-n3", 1000, "Driver app", "Same delivery steps", 0)}</div>'
+    k = T[2] - .15
+    js += "tl.set('#s10-d2-box',{opacity:1},0);\n" + fade("#s10-n1", k - .15, 0, .12) + fade("#s10-n2", k - .15, 0, .12) + fade("#s10-two", k, 1, .35)
+    js += to("#s10-d2", k + .5, 1.5, "sine.inOut", x=-290) + walk_js("s10-d2-sw", k + .5, k + 2.0)
+    h = k + 2.1
+    js += pose("s10-c2", h - .2, {"armR": (-70, -25)}, .3) + f"tl.set('#s10-d2-box',{{opacity:0}},{h:.2f});\ntl.set('#s10-x2',{{opacity:1}},{h:.2f});\ntl.set('#s10-x2',{{x:110,y:-85}},0);\n"
+    js += to("#s10-x2", h, .4, "power2.in", x=0, y=0) + pose("s10-d2", h + .1, {"armL": REST["armL"], "armR": REST["armR"]}, .3) + pose("s10-c2", h + .4, {"armR": REST["armR"]}, .3)
+    js += show("#s10-n3", h + .2, .3, 24) + pop("#s10-n3-ok", h + .6)
+    return body, js, [(h + .6, "chime", .2), (2.0, "ping", .26), (S.at(1, .45), "chime", .24)]
 
 
 # ================================================================ 11. Delivery to the customer
@@ -540,8 +578,8 @@ def s12(S):
              f'<div class="lbl abs" style="left:22px;top:222px">Reason</div>{opt(0,"Wrong item")}{opt(1,"Damaged box")}{opt(2,"Not needed")}'
              f'<div id="s12-btn" class="btn abs" style="left:22px;right:22px;top:536px;background:{ORANGE};color:{INK}">Confirm</div><div id="s12-fin" class="btn abs" style="left:22px;right:22px;top:536px;background:{AMBER};opacity:0;font-size:32px">Partially delivered</div></div>')
     body += phone("s12-ph", 1380, 100, "Update delivery", inner, w=460, h=800)
-    for i, t in enumerate(["Partial delivery", "Return", "New delivery date"]):
-        body += f'<div id="s12-k{i}" class="abs" style="left:950px;top:{210+i*104}px;width:390px;height:84px;opacity:0"><div class="card" style="position:relative;width:100%;height:100%;font-size:34px">{t}</div></div>'
+    for i, (t, nx) in enumerate([("Partial delivery", "Rest goes back to stock"), ("Return", "Goods go back to stock"), ("New delivery date", "Back to trip planning")]):
+        body += f'<div id="s12-k{i}" class="abs" style="left:950px;top:{170+i*136}px;width:390px;height:120px;opacity:0"><div class="card" style="position:relative;width:100%;height:100%;font-size:34px;flex-direction:column">{t}<div class="lbl" style="font-size:28px">{nx}</div></div></div>'
     a = .55
     js = pose("s12-c", a - .2, {"armR": (-70, -25)}, .3) + to("#s12-b", a, .35, "power2.out", y=-60) + to("#s12-b", a + .3, .6, "power1.inOut", x=196) + to("#s12-b", a + .65, .4, "power2.in", y=80) + pose("s12-c", a + .6, {"armR": REST["armR"]}, .3)
     js += pop("#s12-k0", S.at(0, .02)) + pop("#s12-k1", S.at(0, .18)) + pop("#s12-k2", S.at(0, .30))
@@ -573,6 +611,8 @@ def s13(S):
     inv = (f'<div class="pn"><div class="lbl" style="margin-top:2px">Delivery results</div><div style="position:relative;height:62px"><div class="big" id="s13-e0" style="position:absolute;color:#66758C">Waiting</div><div class="big" id="s13-e1" style="position:absolute;color:{GREEN};opacity:0">4 orders received</div></div>'
            f'<div class="lbl" style="margin-top:14px">In stock</div><div style="position:relative;height:62px"><div class="big" id="s13-q0" style="position:absolute">47 boxes</div><div class="big" id="s13-q1" style="position:absolute;color:{GREEN};opacity:0">48 boxes</div></div></div>')
     body += mon("s13-m2", 1090, 150, 740, 330, "Inventory", inv, "WMS")
+    for i, (t, x) in enumerate([("Cash handed in", 90), ("Reconciled", 520)]):
+        body += f'<div id="s13-m{i+3}" class="abs" style="left:{x}px;top:640px;width:400px;height:130px;opacity:0"><div class="card" style="position:relative;width:100%;height:100%;font-size:34px;gap:18px;border-color:{GREEN}">{check(56)}{t}</div></div>'
     body += svg(link("s13-l", 815, 300, 1105, 300, 80))
     js = ""
     for i in range(4): js += swap(f"#s13-a{i}", f"#s13-c{i}", .85 + i * .28) + to(f"#s13-r{i}", .85 + i * .28, .2, "none", borderColor=C["green"], backgroundColor="#EDF9F1")
@@ -587,8 +627,9 @@ def s13(S):
     e = m + 1.5
     js += pose("s13-w", e, {"armR": (-120, -10), "armL": (16, -8)}, .35) + to("#s13-b", e, .3, "power2.out", y=shelf - FY - 30) + to("#s13-b", e + .25, .4, "power2.inOut", x=rx + 160 - 610) + to("#s13-b", e + .6, .2, "power2.in", y=shelf - FY + 2)
     js += pose("s13-w", e + .85, REST, .35)
+    js += pop("#s13-m3", S.at(2, .3)) + pop("#s13-m4", S.at(2, .68))
     js += fade("#s13-q0", e + .85, 0, .1) + pop("#s13-q1", e + .9)
-    return body, js, [(l + 1.4, "ping", .25), (s, "ping", .22), (e + .85, "chime", .24)]
+    return body, js, [(l + 1.4, "ping", .25), (s, "ping", .22), (e + .85, "chime", .24), (S.at(2, .68), "ping", .22)]
 
 
 # ================================================================ 14. Closing
@@ -598,7 +639,7 @@ def s14(S):
     res = [("Completed", GREEN)] * 12; res[2] = ("Partial", AMBER); res[7] = ("New date", WMS)
     cells = ""
     for i, (r, c) in enumerate(res):
-        cells += f'<div id="s14-c{i}" class="abs" style="left:{18 + (i%3)*424}px;top:{78 + (i//3)*137}px;width:408px;height:120px;border:4px solid {c};border-radius:16px;background:#fff;padding:12px 20px;opacity:0"><div class="lbl">DO-20{41+i}</div><div style="font-size:34px;font-weight:900;color:{c};line-height:1.2">{r}</div></div>'
+        cells += f'<div id="s14-c{i}" class="abs" style="left:{18 + (i%3)*424}px;top:{78 + (i//3)*137}px;width:408px;height:120px;border:4px solid {c};border-radius:16px;background:#fff;padding:12px 20px;opacity:0"><div class="lbl">DO-20{41+i+(i > 7)}</div><div style="font-size:34px;font-weight:900;color:{c};line-height:1.2">{r}</div></div>'
     office += mon("s14-m", 500, 150, 1330, 670, "Today: 12 of 12 orders have a result", cells)
     w = sky("#5B6FB0", "#FFB870", gid="s14sky") + f'<g id="s14-sun"><circle cx="1330" cy="700" r="110" fill="#FFE3A0"/><circle cx="1330" cy="700" r="170" fill="#FFE3A0" opacity=".25"/></g>'
     w += skyline(col="#8A7FA8", win="#FFD58A") + ground(col="#B9A9B5", line="#9A8B9C") + warehouse_wall(-160, 640, 30, 340, 420, top=290)
@@ -622,36 +663,38 @@ def s14(S):
 SCENES = [
     Scene(1, "", s1, lead=.6, tail=.5),
     Scene(2, "New order", s2, tail=.9),
+    Scene(15, "Grouping by delivery staff", s15, tail=1.0),
     Scene(3, "Delivery orders", s3, tail=.9),
-    Scene(4, "Grouping and stock check", s4, gaps={1: .5, 2: 1.0}, tail=1.3),
+    Scene(4, "Stock check", s4, gaps={1: .3, 2: .2}, tail=1.4),
     Scene(5, "Picking", s5, lead=.8, gaps={1: 1.7}, tail=1.0),
     Scene(6, "Checked and ready to ship", s6, gaps={1: .3}, tail=1.0),
     Scene(7, "Trip planning", s7, lead=1.0, gaps={1: .5, 2: .4, 3: .5, 4: 1.1}, tail=1.3),
     Scene(8, "Driver accepts the trips", s8, tail=1.0),
     Scene(9, "Pickup at the warehouse", s9, gaps={1: .5, 2: 1.0}, tail=1.0),
-    Scene(10, "Handover at the drop-off point", s10, tail=1.0),
+    Scene(10, "Delivery by truck", s10, gaps={2: .5}, tail=1.0),
     Scene(11, "Delivery to the customer", s11, lead=.8, tail=1.3),
     Scene(12, "Partial delivery", s12, lead=.9, tail=1.0),
-    Scene(13, "Results back to the warehouse", s13, gaps={1: .5}, tail=1.0),
+    Scene(13, "Results back to the warehouse", s13, gaps={1: .5, 2: .3}, tail=1.1),
     Scene(14, "", s14, tail=2.4),
 ]
 # "|" marks where a sentence breaks into the next subtitle
 SUBS = [
     ["Every day, a warehouse has to pick, dispatch|and deliver a large number of orders.", "The TMS connects it all in one single flow."],
     ["Orders are created in the warehouse system, the WMS,|and sent to the TMS automatically.", "No retyping needed."],
-    ["The TMS creates a delivery order for each one.", "Delivery staff can preview them right on their phones."],
-    ["The WMS groups the orders and reserves stock.", "If stock is short, it regroups the orders to fit.", "The TMS inherits those groups automatically."],
+    ["Each delivery order starts as New,|with the customer, address and delivery date.", "Delivery staff can preview them right on their phones."],
+    ["The WMS checks stock for each group, then reserves it.", "If stock is short, the short order waits for another group.", "The rest of the group goes ahead."],
     ["The warehouse picks goods group by group.", "Once picking is done,|the status updates in the TMS right away."],
     ["Goods are counted and confirmed as ready.", "Dispatchers know exactly which orders can go out."],
-    ["Motorbike orders go straight out for delivery.", "For truck orders, the TMS groups nearby stops into trips,|using latitude and longitude.",
-     "It checks the trucks at your distribution center,|then recommends how many to use, and which sizes.", "Accept the plan automatically, or adjust it by hand.", "One driver can carry several trips,|and one click sends them all."],
+    ["Motorbike orders skip trip planning.|Delivery staff accept them once they are ready to ship.", "For truck orders, the TMS groups nearby stops into trips,|using latitude and longitude.",
+     "It checks available trucks, capacity,|delivery windows and truck bans,|then recommends the lowest-cost plan.", "Accept the plan automatically, or adjust it by hand.", "One driver can carry several trips,|and one click sends them all."],
     ["Drivers accept trips right in the app,|and know exactly how many orders|and how much cargo they will carry."],
     ["Delivery staff check and confirm the goods at the warehouse.", "They hand the truck goods over to the driver.", "The warehouse system records the shipment|at the same moment."],
-    ["For truck orders, the driver brings the goods|to a drop-off point and hands them to the delivery staff.", "Both sides confirm in the app."],
+    ["Trucks can go to a drop-off point,|where the driver hands the goods back to delivery staff.", "Both sides confirm in the app.", "Or the truck goes straight to the customer,|and the driver makes the delivery."],
     ["On arrival, delivery staff check in, hand over the goods,|take photos as proof of delivery|and confirm the cash collected.", "The order is complete."],
     ["Partial delivery, a return or a new delivery date:|every case is recorded on the spot, with a reason."],
-    ["Delivery results are sent back to the warehouse system.", "Returned goods go back into stock,|so inventory matches reality."],
+    ["Delivery results are sent back to the warehouse system.", "Returned goods go back into stock,|so inventory matches reality.", "Cash on delivery is handed in at the warehouse,|and reconciled with accounting."],
     ["From the warehouse to the customer's hands,|every step is clear in one system.", "TMS: connecting warehouse, dispatch and delivery."],
+    ["The WMS groups the orders by delivery staff.", "The TMS creates the delivery orders,|and inherits each group as a master delivery order, or MDO."],
 ]
 
 
@@ -707,7 +750,7 @@ def build():
         open(os.path.join(OUT, "compositions", S.cid + ".html"), "w").write(html)
         hosts.append(f'<div id="{S.cid}" data-composition-id="{S.cid}" data-composition-src="compositions/{S.cid}.html" data-start="{t:.2f}" data-duration="{dur}" data-track-index="{i%2}" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:{i+1}"></div>')
         for k, a in enumerate(S.T):
-            voice.append(f'<audio id="vo{S.n:02d}-{k+1}" class="clip" src="assets/voice/s{S.n:02d}-{k+1}.wav" data-start="{t+a:.2f}" data-duration="{LEN[i][k]}" data-track-index="2" data-volume="1"></audio>')
+            voice.append(f'<audio id="vo{S.n:02d}-{k+1}" class="clip" src="assets/voice/s{S.n:02d}-{k+1}.wav" data-start="{t+a:.2f}" data-duration="{LEN[S.n - 1][k]}" data-track-index="2" data-volume="1"></audio>')
         cues += [(round(t + a, 2), f, v) for a, f, v in sfx if v]
         print(f"{t:7.2f} {S.D:6.2f} {S.cid}  T={S.T}")
         t = round(t + S.D, 2)

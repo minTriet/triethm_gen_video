@@ -23,161 +23,201 @@ and sent to the TMS automatically.
 No retyping needed.
 
 7
-00:00:20,500 --> 00:00:23,770
-The TMS creates a delivery order for each one.
+00:00:20,500 --> 00:00:24,310
+The WMS groups the orders by delivery staff.
 
 8
-00:00:23,840 --> 00:00:27,130
-Delivery staff can preview them right on their phones.
+00:00:24,380 --> 00:00:26,490
+The TMS creates the delivery orders,
 
 9
-00:00:28,480 --> 00:00:32,190
-The WMS groups the orders and reserves stock.
+00:00:26,490 --> 00:00:31,880
+and inherits each group as a master delivery order, or MDO.
 
 10
-00:00:32,760 --> 00:00:36,040
-If stock is short, it regroups the orders to fit.
+00:00:33,320 --> 00:00:35,510
+Each delivery order starts as New,
 
 11
-00:00:37,110 --> 00:00:40,460
-The TMS inherits those groups automatically.
+00:00:35,510 --> 00:00:38,510
+with the customer, address and delivery date.
 
 12
-00:00:42,310 --> 00:00:44,730
-The warehouse picks goods group by group.
+00:00:38,580 --> 00:00:41,870
+Delivery staff can preview them right on their phones.
 
 13
-00:00:46,500 --> 00:00:47,910
-Once picking is done,
+00:00:43,220 --> 00:00:47,180
+The WMS checks stock for each group, then reserves it.
 
 14
-00:00:47,910 --> 00:00:51,010
-the status updates in the TMS right away.
+00:00:47,550 --> 00:00:51,200
+If stock is short, the short order waits for another group.
 
 15
-00:00:52,460 --> 00:00:55,380
-Goods are counted and confirmed as ready.
+00:00:51,460 --> 00:00:53,450
+The rest of the group goes ahead.
 
 16
-00:00:55,750 --> 00:00:59,040
-Dispatchers know exactly which orders can go out.
+00:00:55,400 --> 00:00:57,820
+The warehouse picks goods group by group.
 
 17
-00:01:00,790 --> 00:01:03,880
-Motorbike orders go straight out for delivery.
+00:00:59,590 --> 00:01:01,000
+Once picking is done,
 
 18
-00:01:04,440 --> 00:01:08,650
-For truck orders, the TMS groups nearby stops into trips,
+00:01:01,000 --> 00:01:04,100
+the status updates in the TMS right away.
 
 19
-00:01:08,650 --> 00:01:11,270
-using latitude and longitude.
+00:01:05,550 --> 00:01:08,470
+Goods are counted and confirmed as ready.
 
 20
-00:01:11,740 --> 00:01:14,590
-It checks the trucks at your distribution center,
+00:01:08,840 --> 00:01:12,130
+Dispatchers know exactly which orders can go out.
 
 21
-00:01:14,590 --> 00:01:18,210
-then recommends how many to use, and which sizes.
+00:01:13,880 --> 00:01:16,810
+Motorbike orders skip trip planning.
 
 22
-00:01:18,790 --> 00:01:22,410
-Accept the plan automatically, or adjust it by hand.
+00:01:16,810 --> 00:01:19,790
+Delivery staff accept them once they are ready to ship.
 
 23
-00:01:23,580 --> 00:01:25,590
-One driver can carry several trips,
+00:01:20,360 --> 00:01:24,570
+For truck orders, the TMS groups nearby stops into trips,
 
 24
-00:01:25,590 --> 00:01:27,860
-and one click sends them all.
+00:01:24,570 --> 00:01:27,190
+using latitude and longitude.
 
 25
-00:01:29,610 --> 00:01:31,860
-Drivers accept trips right in the app,
+00:01:27,660 --> 00:01:30,450
+It checks available trucks, capacity,
 
 26
-00:01:31,860 --> 00:01:34,180
-and know exactly how many orders
+00:01:30,450 --> 00:01:32,550
+delivery windows and truck bans,
 
 27
-00:01:34,180 --> 00:01:36,650
-and how much cargo they will carry.
+00:01:32,550 --> 00:01:35,220
+then recommends the lowest-cost plan.
 
 28
-00:01:38,100 --> 00:01:41,810
-Delivery staff check and confirm the goods at the warehouse.
+00:01:35,780 --> 00:01:39,400
+Accept the plan automatically, or adjust it by hand.
 
 29
-00:01:42,380 --> 00:01:45,120
-They hand the truck goods over to the driver.
+00:01:40,570 --> 00:01:42,580
+One driver can carry several trips,
 
 30
-00:01:46,200 --> 00:01:48,510
-The warehouse system records the shipment
+00:01:42,580 --> 00:01:44,850
+and one click sends them all.
 
 31
-00:01:48,510 --> 00:01:50,060
-at the same moment.
+00:01:46,610 --> 00:01:48,860
+Drivers accept trips right in the app,
 
 32
-00:01:51,510 --> 00:01:54,160
-For truck orders, the driver brings the goods
+00:01:48,860 --> 00:01:51,180
+and know exactly how many orders
 
 33
-00:01:54,160 --> 00:01:58,210
-to a drop-off point and hands them to the delivery staff.
+00:01:51,180 --> 00:01:53,650
+and how much cargo they will carry.
 
 34
-00:01:58,280 --> 00:02:00,400
-Both sides confirm in the app.
+00:01:55,100 --> 00:01:58,810
+Delivery staff check and confirm the goods at the warehouse.
 
 35
-00:02:01,950 --> 00:02:06,100
-On arrival, delivery staff check in, hand over the goods,
+00:01:59,380 --> 00:02:02,120
+They hand the truck goods over to the driver.
 
 36
-00:02:06,100 --> 00:02:08,160
-take photos as proof of delivery
+00:02:03,200 --> 00:02:05,510
+The warehouse system records the shipment
 
 37
-00:02:08,160 --> 00:02:10,490
-and confirm the cash collected.
+00:02:05,510 --> 00:02:07,060
+at the same moment.
 
 38
-00:02:10,560 --> 00:02:12,240
-The order is complete.
+00:02:08,510 --> 00:02:10,780
+Trucks can go to a drop-off point,
 
 39
-00:02:14,190 --> 00:02:18,180
-Partial delivery, a return or a new delivery date:
+00:02:10,780 --> 00:02:14,320
+where the driver hands the goods back to delivery staff.
 
 40
-00:02:18,180 --> 00:02:21,650
-every case is recorded on the spot, with a reason.
+00:02:14,390 --> 00:02:16,510
+Both sides confirm in the app.
 
 41
-00:02:23,100 --> 00:02:26,560
-Delivery results are sent back to the warehouse system.
+00:02:17,080 --> 00:02:18,970
+Or the truck goes straight to the customer,
 
 42
-00:02:27,130 --> 00:02:29,440
-Returned goods go back into stock,
+00:02:18,970 --> 00:02:21,540
+and the driver makes the delivery.
 
 43
-00:02:29,440 --> 00:02:31,940
-so inventory matches reality.
+00:02:23,100 --> 00:02:27,250
+On arrival, delivery staff check in, hand over the goods,
 
 44
-00:02:33,390 --> 00:02:35,820
-From the warehouse to the customer's hands,
+00:02:27,250 --> 00:02:29,310
+take photos as proof of delivery
 
 45
-00:02:35,820 --> 00:02:38,290
-every step is clear in one system.
+00:02:29,310 --> 00:02:31,640
+and confirm the cash collected.
 
 46
-00:02:38,360 --> 00:02:42,130
+00:02:31,710 --> 00:02:33,390
+The order is complete.
+
+47
+00:02:35,340 --> 00:02:39,330
+Partial delivery, a return or a new delivery date:
+
+48
+00:02:39,330 --> 00:02:42,800
+every case is recorded on the spot, with a reason.
+
+49
+00:02:44,250 --> 00:02:47,710
+Delivery results are sent back to the warehouse system.
+
+50
+00:02:48,280 --> 00:02:50,590
+Returned goods go back into stock,
+
+51
+00:02:50,590 --> 00:02:53,090
+so inventory matches reality.
+
+52
+00:02:53,460 --> 00:02:56,070
+Cash on delivery is handed in at the warehouse,
+
+53
+00:02:56,070 --> 00:02:58,790
+and reconciled with accounting.
+
+54
+00:03:00,330 --> 00:03:02,760
+From the warehouse to the customer's hands,
+
+55
+00:03:02,760 --> 00:03:05,230
+every step is clear in one system.
+
+56
+00:03:05,300 --> 00:03:09,070
 TMS: connecting warehouse, dispatch and delivery.

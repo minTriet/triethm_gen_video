@@ -50,6 +50,6 @@ Hình vẽ dùng chung: `tools/tms_kit.py`. Mã đơn, khách hàng, địa ch�
 
 | Phần | Trạng thái |
 | --- | --- |
-| 14 cảnh | xong |
+| 15 cảnh (cảnh gom nhóm mang mã s15, phát thứ 3) | xong |
 | Check | qua (0 lỗi) |
-| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) · v2 (cảnh 7: gom chuyến theo lat/long, gợi ý số xe và cỡ xe, tự động / thủ công; thêm phụ đề): tms-demo-v2.mp4 (2:37) · v3 (WMS gom nhóm đơn, TMS thừa kế; NVGH và tài xế là hai người, NVGH giao hàng cho tài xế; một tài xế chở nhiều trip): tms-demo-v3.mp4 (2:44), phụ đề rời video-tms/subtitles.srt |
+| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) · v2 (cảnh 7: gom chuyến theo lat/long, gợi ý số xe và cỡ xe, tự động / thủ công; thêm phụ đề): tms-demo-v2.mp4 (2:37) · v3 (WMS gom nhóm đơn, TMS thừa kế; NVGH và tài xế là hai người, NVGH giao hàng cho tài xế; một tài xế chở nhiều trip): tms-demo-v3.mp4 (2:44) · v4 (khớp nội dung slide: gom theo NVGH, MDO, Ready to ship, phương án chi phí thấp nhất, xe tải giao thẳng cho khách, đối soát COD): tms-demo-v4.mp4 (3:11), phụ đề rời video-tms/subtitles.srt |
