@@ -43,6 +43,7 @@ Nguồn: `source/TMS_demo_script.md` · Nhân vật: `design/model-tms.png` (đ�
 2. `python3 tools/build_tms.py`: dựng `video-tms/`, in tổng thời lượng TOTAL
 3. `python3 tools/tms_audio.py music <TOTAL>`: nhạc nền tự tổng hợp
 4. `cd video-tms && node ../.claude/skills/hyperframes/scripts/plugin-cli.mjs render -o renders/<tên>.mp4`
+5. Tăng âm lượng lên khoảng -16 LUFS: `ffmpeg -i in.mp4 -c:v copy -af "volume=4.6dB,alimiter=limit=0.84:level=false,aresample=48000" -c:a aac -b:a 192k out.mp4`
 
 Hình vẽ dùng chung: `tools/tms_kit.py`. Mã đơn, khách hàng, địa chỉ, số tiền, số lượng là minh họa.
 
