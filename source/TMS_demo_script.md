@@ -22,9 +22,9 @@ The video follows customer orders from the warehouse to the customer's door in 1
 
 ## Scene 4. Grouping orders and checking stock
 
-**Visual:** Scattered delivery orders slide into groups and go to the warehouse screen for green check marks. One group shows low stock, returns to the TMS, is regrouped, then gets its check mark.
+**Visual:** On the WMS screen, scattered orders slide into groups and get green check marks. One group shows low stock; the order that cannot be filled moves to "Next group" and the group is confirmed. The groups then travel along a line of light to the TMS, which shows "Inherited from the WMS".
 
-**Voiceover:** The system groups orders and sends them to the warehouse to reserve stock. If stock is short, the TMS regroups the orders to fit.
+**Voiceover:** The WMS groups the orders and reserves stock. If stock is short, it regroups the orders to fit. The TMS inherits those groups automatically.
 
 ## Scene 5. Picking
 
@@ -40,21 +40,21 @@ The video follows customer orders from the warehouse to the customer's door in 1
 
 ## Scene 7. Planning the trips
 
-**Visual:** A female dispatcher in white. Orders split into motorbike and truck columns; motorbike orders go out. Truck orders drop onto a map as pins by latitude and longitude, and nearby stops become two groups. The TMS lists the trucks at the DC (three 1-ton, two 2-ton, one 5-ton) and recommends using 2 of 6. In Automatic mode it builds two trips with capacity bars and routes. She switches to Manual, drags one order from the 2-ton trip (99% to 88%) to the 1-ton trip (70% to 92%), and sends both trips.
+**Visual:** A female dispatcher in white. Orders split into motorbike and truck columns; motorbike orders go out. Truck orders drop onto a map by latitude and longitude and form three trips. The TMS lists the trucks at the DC and recommends using 2 of 6. In Automatic mode driver 1 gets one trip and driver 2 gets two. She switches to Manual, drags one order from TR-020 to TR-018 (driver 1: 70% to 92%, driver 2: 99% to 88%), and sends all trips.
 
-**Voiceover:** Motorbike orders go straight out for delivery. For truck orders, the TMS groups nearby stops by location, using latitude and longitude. It checks the trucks at your distribution center, then recommends how many to use, and which sizes. Accept the plan automatically, or adjust it by hand. One click sends each trip to its driver.
+**Voiceover:** Motorbike orders go straight out for delivery. For truck orders, the TMS groups nearby stops into trips, using latitude and longitude. It checks the trucks at your distribution center, then recommends how many to use, and which sizes. Accept the plan automatically, or adjust it by hand. One driver can carry several trips, and one click sends them all.
 
 ## Scene 8. The driver accepts the trip
 
-**Visual:** A middle-aged male driver in gray by the white truck. His phone shows the trip, order count and load size. He taps "Accept trip" and opens the cargo door.
+**Visual:** A middle-aged male driver in gray by the white truck. His phone shows two new trips, the total orders and the total load. He taps "Accept trips" and opens the cargo door.
 
 **Voiceover:** Drivers accept trips right in the app, and know exactly how many orders and how much cargo they will carry.
 
 ## Scene 9. Pickup at the warehouse
 
-**Visual:** The delivery man counts boxes with a worker and taps "Pickup complete". Small parcels go on the motorbike, larger boxes on the truck. Both leave. The warehouse screen shows "Shipped".
+**Visual:** The delivery man counts boxes with a warehouse worker and taps "Pickup complete". Small parcels go on the motorbike. He pushes the larger boxes to the truck driver, a different person, who loads them. Both vehicles leave. The WMS shows "Shipped".
 
-**Voiceover:** Delivery staff check and confirm the goods at the warehouse. The warehouse system records the shipment at the same moment.
+**Voiceover:** Delivery staff check and confirm the goods at the warehouse. They hand the truck goods over to the driver. The warehouse system records the shipment at the same moment.
 
 ## Scene 10. Handover at the drop-off point
 

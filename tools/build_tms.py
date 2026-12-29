@@ -108,48 +108,44 @@ def s3(S):
     return body, js, [(p, "notification", .28)]
 
 
-# ================================================================ 4. Grouping + stock check
+# ================================================================ 4. Grouping + stock check (WMS groups, TMS inherits)
 def s4(S):
     T, D = S.T, S.D
-    MX, DX = 90, 960                      # TMS monitor x, distance to the WMS monitor
+    MX, DX = 90, 960                      # WMS monitor x, distance to the TMS monitor
     body = svg(office_bg() + ground())
-    body += mon("s4-m1", MX, 180, 780, 640, "Group orders") + mon("s4-m2", MX + DX, 180, 780, 640, "Reserve stock", "", "WMS")
-    body += svg(link("s4-l1", 840, 400, 1080, 400, 60) + link("s4-l2", 1080, 720, 840, 720, -200))
+    body += mon("s4-m1", MX, 180, 780, 640, "Group orders, reserve stock", "", "WMS") + mon("s4-m2", MX + DX, 180, 780, 640, "Order groups")
+    body += svg(link("s4-l1", 840, 400, 1080, 400, 60))
     gx = lambda g: 122 + g * 244
     cols = ["#DCEBFB", "#DDF3E6", "#FFEBD2"]
-    # scattered start: a loose shuffled grid, kept inside the TMS screen
+    # scattered start: a loose shuffled grid, kept inside the WMS screen
     spot = [(4, -7), (0, 8), (8, -5), (2, 6), (6, -9), (1, -6), (3, 9), (7, 5), (5, -8)]
+    frame = lambda i, g, o: f'<div id="{i}" class="abs" style="inset:0;border:4px solid {INK};border-radius:20px;background:#F7F9FC;opacity:{o}"><div style="text-align:center;font-size:30px;font-weight:900;margin-top:8px">Group {"ABC"[g]}</div></div>'
     for g in range(3):
-        body += (f'<div class="abs" style="left:{gx(g)}px;top:280px;width:220px;height:326px;border:4px dashed #C3CCD8;border-radius:20px;display:flex;align-items:center;justify-content:center" id="s4-h{g}"><div class="lbl">Group {"ABC"[g]}</div></div>')
-    for g in range(3):
-        chips = ""
-        for k in range(3):
-            i = g * 3 + k
-            chips += f'<div id="s4-c{i}" class="card" style="left:12px;top:{70 + k*84}px;width:204px;height:72px;background:{cols[g]}">DO-20{41+i}</div>'
-        body += (f'<div id="s4-g{g}" class="abs" style="left:{gx(g)}px;top:280px;width:228px;height:334px">'
-                 f'<div id="s4-f{g}" class="abs" style="inset:0;border:4px solid {INK};border-radius:20px;background:#F7F9FC;opacity:0"><div style="text-align:center;font-size:30px;font-weight:900;margin-top:8px">Group {"ABC"[g]}</div></div>'
-                 f'{chips}{ok(f"s4-ok{g}", 180, -28, 68)}</div>')
+        chip = lambda k, pre, i: f'<div {i} class="card" style="left:12px;top:{70 + k*84}px;width:204px;height:72px;background:{cols[g]}">{pre}{41 + g*3 + k}</div>'
+        own = "".join(chip(k, "SO-10", f'id="s4-c{g*3+k}"') for k in range(3))
+        copy = "".join(chip(k, "DO-20", f'id="s4-d{g*3+k}"') for k in range(3 if g < 2 else 2))      # same groups, seen as delivery orders
+        body += f'<div id="s4-g{g}" class="abs" style="left:{gx(g)}px;top:280px;width:228px;height:334px">{frame(f"s4-f{g}", g, 0)}{own}{ok(f"s4-ok{g}", 180, -28, 68)}</div>'
+        body += f'<div id="s4-t{g}" class="abs" style="left:{gx(g)+DX}px;top:280px;width:228px;height:334px;opacity:0">{frame(f"s4-e{g}", g, 1)}{copy}</div>'
     body += (f'<div id="s4-gd" class="abs" style="left:{gx(1)}px;top:640px;width:472px;height:112px;border:4px dashed #8C96A3;border-radius:20px;opacity:0"><div class="lbl" style="position:absolute;left:24px;top:32px">Next group</div></div>')
-    body += (f'<div id="s4-warn" class="abs" style="left:{gx(2)-150+DX}px;top:645px;width:378px;opacity:0"><div class="card" style="position:relative;height:84px;border-color:{RED};color:{RED};font-size:32px">Low stock: 2 of 3</div></div>')
+    body += (f'<div id="s4-warn" class="abs" style="left:{gx(0)}px;top:654px;width:228px;opacity:0"><div class="card" style="position:relative;height:84px;border-color:{RED};color:{RED};font-size:32px">Low stock</div></div>')
+    body += (f'<div id="s4-in" class="abs" style="left:{gx(0)+DX}px;top:654px;width:716px;opacity:0"><div class="card" style="position:relative;height:84px;font-size:34px;gap:16px;border-color:{TMS}">{check(52)}Inherited from the WMS</div></div>')
     js = ""
     for i, (cell, r) in enumerate(spot):
         g, k = divmod(i, 3); c, q = cell % 3, cell // 3
         x = 135 + c * 245 + (q % 2) * 20 - (gx(g) + 12); y = 300 + q * 165 + (c % 2) * 35 - (280 + 70 + k * 84)
-        js += fr(f"#s4-c{i}", T[0] + .25 + i * .06, .75, {"x": x, "y": y, "rotation": r}, {"x": 0, "y": 0, "rotation": 0}, "power3.inOut")
-    for g in range(3): js += fade(f"#s4-f{g}", T[0] + .95 + g * .1, 1, .3)
-    a = S.at(0, .42)
-    js += link_js("s4-l1", a - .1, 1.0, .5)
-    for g in range(3): js += fr(f"#s4-h{g}", a + .3 + g * .22, .3, {"opacity": 0}, {"opacity": 1}) + to(f"#s4-g{g}", a + .15 + g * .22, .8, "power2.inOut", x=DX)
-    c = a + 1.5
-    js += pop("#s4-ok0", c) + pop("#s4-ok1", c + .45)
-    w = max(c + 1.0, T[1])
+        js += fr(f"#s4-c{i}", T[0] + .2 + i * .05, .7, {"x": x, "y": y, "rotation": r}, {"x": 0, "y": 0, "rotation": 0}, "power3.inOut")
+    for g in range(3): js += fade(f"#s4-f{g}", T[0] + .85 + g * .1, 1, .3)
+    c = max(S.at(0, .62), T[0] + 1.5)
+    js += pop("#s4-ok0", c) + pop("#s4-ok1", c + .4)
+    w = T[1]
     js += pop("#s4-warn", w) + to("#s4-c8", w, .2, "none", borderColor=RED)
-    b = w + 1.75
-    js += fade("#s4-warn", b, 0, .2) + link_js("s4-l2", b - .1, .8, .2) + to("#s4-g2", b, .7, x=0)
-    js += fade("#s4-gd", b + .5, 1, .25) + to("#s4-c8", b + .8, .5, "power2.inOut", x=-32, y=138, borderColor=INK)
-    e = b + 1.45
-    js += to("#s4-g2", e, .75, x=DX) + to("#s4-c8", e, .75, x=-32 - DX) + pop("#s4-ok2", e + .85)
-    return body, js, [(c, "ping", .28), (w, "error", .16), (e + .85, "chime", .22)]
+    b = max(S.at(1, .5), w + 1.2)
+    js += fade("#s4-gd", b, 1, .25) + to("#s4-c8", b + .25, .55, "power2.inOut", x=-32, y=138, borderColor=INK) + fade("#s4-warn", b + 1.0, 0, .2) + pop("#s4-ok2", b + .95)
+    n = T[2] + .05
+    js += link_js("s4-l1", n, 1.0, .7)
+    for g in range(3): js += fr(f"#s4-t{g}", n + .35 + g * .25, .7, {"opacity": 0, "x": -260}, {"opacity": 1, "x": 0}, "power3.out")
+    js += pop("#s4-in", n + 1.75)
+    return body, js, [(c, "ping", .25), (w, "error", .16), (n + 1.75, "chime", .22)]
 
 
 # ================================================================ 5. Picking
@@ -232,7 +228,7 @@ def s6(S):
 LL = {"2042": (10.8040, 106.6900), "2043": (10.8065, 106.7030), "2044": (10.7950, 106.6975), "2046": (10.7870, 106.7080),
       "2048": (10.7700, 106.7000), "2049": (10.7745, 106.7120), "2050": (10.7640, 106.7080), "2051": (10.7625, 106.7200), "2052": (10.7735, 106.7215)}
 DC_LL = (10.7800, 106.6720)
-BLUE7, ORG7 = "#2F7DE1", "#E8650A"
+BLUE7, ORG7, PUR7 = "#2F7DE1", "#E8650A", "#7C4DCC"
 
 
 def s7(S):
@@ -267,12 +263,12 @@ def s7(S):
     for d in ("M-10,150 L700,60", "M-10,410 L760,330", "M-10,610 L790,500", "M120,-10 L230,700", "M330,-10 L430,700", "M530,-10 L640,700"):
         m += f'<path d="{d}" stroke="#fff" stroke-width="14" fill="none"/>'
     pts = lambda ks: " ".join(f"{P[q][0]:.0f},{P[q][1]:.0f}" for q in ks)
-    hull = lambda hid, ks, c: f'<g id="{hid}" opacity="0"><polygon points="{pts(ks)}" fill="{c}" stroke="{c}" stroke-width="112" stroke-linejoin="round"/></g>'
+    hull = lambda hid, ks, c: f'<g id="{hid}" opacity="0"><polygon points="{pts(ks)}" fill="{c}" stroke="{c}" stroke-width="92" stroke-linejoin="round"/></g>'
     m += hull("s7-hA0", ["2042", "2043", "2044"], BLUE7) + hull("s7-hA1", ["2042", "2043", "2046", "2044"], BLUE7)
-    m += hull("s7-hB0", ["2046", "2052", "2051", "2050", "2048"], ORG7) + hull("s7-hB1", ["2049", "2052", "2051", "2050", "2048"], ORG7)
+    m += hull("s7-hB", ["2048", "2050"], ORG7) + hull("s7-hC0", ["2046", "2052", "2051", "2049"], PUR7) + hull("s7-hC1", ["2049", "2052", "2051"], PUR7)
     line = lambda i, p, c: f'<polyline id="{i}" points="{" ".join(f"{a:.0f},{b:.0f}" for a, b in p)}" fill="none" stroke="{c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 15" opacity="0"/>'
     m += line("s7-rA", [dc, P["2042"], P["2043"], P["2044"]], BLUE7) + line("s7-rA2", [P["2044"], P["2046"]], BLUE7)
-    m += line("s7-rB", [dc, P["2048"], P["2050"], P["2051"], P["2052"], P["2049"]], ORG7) + line("s7-rB2", [P["2049"], P["2046"]], ORG7)
+    m += line("s7-rB", [dc, P["2048"], P["2050"]], ORG7) + line("s7-rC", [P["2050"], P["2051"], P["2052"], P["2049"]], PUR7) + line("s7-rC2", [P["2049"], P["2046"]], PUR7)
     m += (f'<g transform="translate({dc[0]:.0f},{dc[1]:.0f})"><rect x="-44" y="-40" width="88" height="66" rx="10" fill="{INK}"/><path d="M-54,-36 L0,-72 L54,-36 Z" fill="{INK}"/>'
           f'<text y="10" text-anchor="middle" font-family="{FONT}" font-weight="900" font-size="36" fill="#fff">DC</text></g>')
     for n, (x, y) in P.items():
@@ -299,19 +295,21 @@ def s7(S):
     seg = lambda i, x, t: f'<div class="abs" style="left:{x}px;top:0;width:286px;height:60px;line-height:60px;text-align:center;font-size:32px;font-weight:900">{t}</div>'
     pc = (f'<div class="abs" style="left:{PX}px;top:14px;width:{PW}px;height:60px;border-radius:30px;background:#DDE3EC"><div id="s7-sw" class="abs" style="left:4px;top:4px;width:284px;height:52px;border-radius:26px;background:#fff;border:3px solid {INK}"></div>'
           + seg(0, 3, "Automatic") + seg(1, 291, "Manual") + "</div>")
-    TA, TB = ["2042", "2043", "2044"], ["2048", "2049", "2050", "2051", "2052", "2046"]
-    slot = lambda t, i: (PX + 16 + (i % 3) * 184, (90 if t == 0 else 350) + 112 + (i // 3) * 64)
-    for t, (nm, c, p0, p1) in enumerate([("TR-018 · 1-ton truck", BLUE7, "70%", "92%"), ("TR-019 · 2-ton truck", ORG7, "99%", "88%")]):
-        y = 90 + t * 260
-        pc += (f'<div class="abs" style="left:{PX}px;top:{y}px;width:{PW}px;height:246px;border:4px solid {c};border-radius:18px;background:#fff"><div class="abs" style="left:18px;top:10px;font-size:32px;font-weight:900">{nm}</div>'
+    TA, TB, TC = ["2042", "2043", "2044"], ["2048", "2050"], ["2049", "2051", "2052", "2046"]
+    CARD = [(94, 192, "Driver 1 · 1-ton truck", BLUE7, "70%", "92%"), (304, 278, "Driver 2 · 2-ton truck", INK, "99%", "88%")]
+    ROWY = [94 + 106, 304 + 106, 304 + 188]             # one row per trip; driver 2 carries two trips
+    slot = lambda t, i: (PX + 158 + i * 104, ROWY[t])
+    for t, (y, h, nm, c, p0, p1) in enumerate(CARD):
+        pc += (f'<div class="abs" style="left:{PX}px;top:{y}px;width:{PW}px;height:{h}px;border:4px solid {INK};border-radius:18px;background:#fff"><div class="abs" style="left:18px;top:10px;font-size:32px;font-weight:900">{nm}</div>'
                f'<div id="s7-q{t}a" class="abs" style="right:18px;top:8px;font-size:36px;font-weight:900">{p0}</div><div id="s7-q{t}b" class="abs" style="right:18px;top:8px;font-size:36px;font-weight:900;opacity:0">{p1}</div>'
-               f'<div class="abs" style="left:18px;top:62px;width:536px;height:26px;border-radius:13px;background:#E3E8EF;overflow:hidden"><div id="s7-bar{t}" style="width:536px;height:26px;background:{c};transform-origin:0 50%"></div></div></div>')
-    for t, ks in enumerate((TA, TB)):
+               f'<div class="abs" style="left:18px;top:62px;width:536px;height:24px;border-radius:12px;background:#E3E8EF;overflow:hidden"><div id="s7-bar{t}" style="width:536px;height:24px;background:{TMS};transform-origin:0 50%"></div></div></div>')
+    for t, (nm, c, bgc, ks) in enumerate([("TR-018", BLUE7, "#DCEBFB", TA), ("TR-019", ORG7, "#FFEBD2", TB), ("TR-020", PUR7, "#EBE2FA", TC)]):
+        pc += f'<div id="s7-n{t}" class="abs" style="left:{PX+18}px;top:{ROWY[t]}px;width:128px;height:62px;line-height:62px;border-radius:12px;background:{c if t != 1 else "#B84E05"};color:#fff;font-size:28px;font-weight:900;text-align:center">{nm}</div>'
         for i, n in enumerate(ks):
             x, y = slot(t, i)
-            pc += f'<div id="s7-k{n}" class="card" style="left:{x}px;top:{y}px;width:176px;height:54px;font-size:30px;border-width:3px;background:{"#DCEBFB" if t == 0 else "#FFEBD2"}">DO-{n}</div>'
-    pc += (f'<div id="s7-btn" class="btn abs" style="left:{PX}px;top:602px;width:{PW}px;height:68px;line-height:68px;background:{ORANGE};color:{INK}">Send trips</div>'
-           f'<div id="s7-sent" class="btn abs" style="left:{PX}px;top:602px;width:{PW}px;height:68px;line-height:68px;background:{GREEN};opacity:0">Sent to 2 drivers</div>')
+            pc += f'<div id="s7-k{n}" class="card" style="left:{x}px;top:{y}px;width:96px;height:62px;font-size:30px;border-width:3px;background:{bgc}">{n}</div>'
+    pc += (f'<div id="s7-btn" class="btn abs" style="left:{PX}px;top:596px;width:{PW}px;height:72px;line-height:72px;background:{ORANGE};color:{INK}">Send trips</div>'
+           f'<div id="s7-sent" class="btn abs" style="left:{PX}px;top:596px;width:{PW}px;height:72px;line-height:72px;background:{GREEN};opacity:0">Sent to 2 drivers</div>')
     layer = lambda i, h, o=0: f'<div id="{i}" class="abs" style="inset:0;opacity:{o}">{h}</div>'
     content = f'<div class="abs" style="left:0;top:60px;width:{CW}px;height:{CH}px;overflow:hidden">{layer("s7-split", split, 1)}{layer("s7-map", m)}{layer("s7-pa", pa)}{layer("s7-pb", pb)}{layer("s7-pc", pc)}</div>'
     body = svg(office_bg() + ground() + fig("s7-d", "dispatcher", 165, scale=1.8)) + mon("s7-m", MX, MY, MW, MH, "Trip planning", content) + cursor("s7-c")
@@ -326,9 +324,9 @@ def s7(S):
         t = a + .5 + i * .2
         js += show(f"#s7-l{n}", t, .22, 14) + fr(f"#s7-pin{n}", t + .05, .3, {"opacity": 0, "y": -50}, {"opacity": 1, "y": 0}, "back.out(1.7)")
     c = max(S.at(1, .42), a + 2.5)                      # nearby stops become groups
-    for hid, ks, col, dt in (("s7-hA0", TA, BLUE7, 0), ("s7-hB0", TB, ORG7, .6)):
+    for hid, ks, col, bgc, dt in (("s7-hA0", TA, BLUE7, "#EAF2FD", 0), ("s7-hB", TB, ORG7, "#FFF1E4", .5), ("s7-hC0", TC, PUR7, "#F3EDFC", 1.0)):
         js += to("#" + hid, c + dt, .45, "power1.out", opacity=.26)
-        for n in ks: js += to(f"#s7-pf{n}", c + dt, .25, "none", fill=col) + to(f"#s7-l{n}", c + dt, .25, "none", borderColor=col, backgroundColor="#EAF2FD" if col == BLUE7 else "#FFF1E4")
+        for n in ks: js += to(f"#s7-pf{n}", c + dt, .25, "none", fill=col) + to(f"#s7-l{n}", c + dt, .25, "none", borderColor=col, backgroundColor=bgc)
     f = T[2] - .1                                       # fleet
     js += fade("#s7-pa", f, 0, .2) + fade("#s7-pb", f + .15, 1, .2)
     for i in range(3): js += show(f"#s7-f{i}", f + .25 + i * .3, .3, 20)
@@ -340,21 +338,23 @@ def s7(S):
     p = T[3] - .15                                      # trips: automatic
     js += fade("#s7-pb", p, 0, .2) + fade("#s7-pc", p + .15, 1, .25)
     for t, (v0, v1) in enumerate(((.70, .92), (.99, .88))): js += fr(f"#s7-bar{t}", p + .2, .7, {"scaleX": 0}, {"scaleX": v0}, "power2.out")
-    for rid in ("rA", "rB", "rB2"): js += fade(f"#s7-{rid}", p + .4, 1, .35)
+    for rid in ("rA", "rB", "rC", "rC2"): js += fade(f"#s7-{rid}", p + .4, 1, .35)
     h = S.at(3, .56)                                    # "...or adjust it by hand"
     js += to("#s7-sw", h, .3, "power2.inOut", x=288)
-    x0, y0 = slot(1, 5); x1, y1 = slot(0, 3)
-    cx, cy = ox + x0 + 110, oy + y0 + 26
+    x0, y0 = slot(2, 3); x1, y1 = slot(0, 3)
+    cx, cy = ox + x0 + 62, oy + y0 + 34
     js += fr("#s7-c", h - .15, .45, {"opacity": 0, "x": cx + 60, "y": cy + 130}, {"opacity": 1, "x": cx, "y": cy})
     d = h + .5
     js += "tl.set('#s7-k2046',{zIndex:5},0);\n" + to("#s7-k2046", d, .85, x=x1 - x0, y=y1 - y0) + to("#s7-c", d, .85, x=cx + x1 - x0, y=cy + y1 - y0)
     e = d + .85
     js += to("#s7-k2046", e, .2, "none", backgroundColor="#DCEBFB") + to("#s7-pf2046", e, .25, "none", fill=BLUE7)
-    js += to("#s7-hA0", e, .3, "none", opacity=0) + to("#s7-hB0", e, .3, "none", opacity=0) + to("#s7-hA1", e, .3, "none", opacity=.26) + to("#s7-hB1", e, .3, "none", opacity=.26)
-    js += fade("#s7-rB2", e, 0, .2) + fade("#s7-rA2", e + .1, 1, .25)
+    js += to("#s7-hA0", e, .3, "none", opacity=0) + to("#s7-hC0", e, .3, "none", opacity=0) + to("#s7-hA1", e, .3, "none", opacity=.26) + to("#s7-hC1", e, .3, "none", opacity=.26)
+    js += fade("#s7-rC2", e, 0, .2) + fade("#s7-rA2", e + .1, 1, .25)
     for t, v1 in enumerate((.92, .88)): js += to(f"#s7-bar{t}", e, .4, "power2.out", scaleX=v1) + fade(f"#s7-q{t}a", e, 0, .1) + fade(f"#s7-q{t}b", e + .1, 1, .15)
-    b = max(T[4] + .3, e + .95)
-    js += to("#s7-c", b - .6, .5, x=ox + PX + 330, y=oy + 650) + press("#s7-c", b) + press("#s7-btn", b)
+    v = max(T[4] + .2, e + .6)                          # "one driver can carry several trips"
+    for t in (1, 2): js += to(f"#s7-n{t}", v + (t - 1) * .25, .2, "power2.out", scale=1.14) + to(f"#s7-n{t}", v + .55 + (t - 1) * .25, .25, scale=1)
+    b = max(S.at(4, .62), v + 1.2)
+    js += to("#s7-c", b - .6, .5, x=ox + PX + 330, y=oy + 640) + press("#s7-c", b) + press("#s7-btn", b)
     js += fade("#s7-btn", b + .1, 0, .06) + fade("#s7-sent", b + .15, 1, .15) + fade("#s7-c", b + 1.0, 0) + pose("s7-d", b + .2, {"armR": REST["armR"]})
     return body, js, [(g, "ping", .2), (c, "ping", .22), (r, "chime", .22), (e, "click-soft", .45), (b, "click-soft", .5)]
 
@@ -369,9 +369,9 @@ def s8(S):
     w += fig("s8-d", "driver", 540, scale=1.75, pose=HOLD, hand=pda_svg("s8-d"))
     body = svg(w)
     kv = lambda i, a, b: f'<div id="s8-k{i}" style="opacity:0;margin-bottom:22px"><div class="lbl">{a}</div><div class="big">{b}</div></div>'
-    inner = (f'<div class="pn"><div class="lbl">Trip</div><div class="big" style="margin-bottom:22px">TR-018</div>' + kv(0, "Orders", "4 orders") + kv(1, "Load", "920 kg (92%)") +
-             f'<div style="position:relative;height:80px;margin-top:20px"><div id="s8-btn" class="btn abs" style="left:0;right:0;background:{ORANGE};color:{INK}">Accept trip</div><div id="s8-acc" class="btn abs" style="left:0;right:0;background:{GREEN};opacity:0">Trip accepted</div></div></div>')
-    body += phone("s8-ph", 1400, 150, "New trip", inner, w=430, h=690)
+    inner = (f'<div class="pn"><div class="lbl">2 trips</div><div class="big" style="margin-bottom:22px;font-size:38px">TR-019, TR-020</div>' + kv(0, "Orders", "5 orders") + kv(1, "Load", "1,760 kg (88%)") +
+             f'<div style="position:relative;height:80px;margin-top:20px"><div id="s8-btn" class="btn abs" style="left:0;right:0;background:{ORANGE};color:{INK}">Accept trips</div><div id="s8-acc" class="btn abs" style="left:0;right:0;background:{GREEN};opacity:0">Trips accepted</div></div></div>')
+    body += phone("s8-ph", 1400, 150, "New trips", inner, w=440, h=690)
     js = fr("#s8-ph", .3, .5, {"opacity": 0, "y": 70}, {"opacity": 1, "y": 0})
     # script order: he sees the numbers, accepts, opens the door
     js += pop("#s8-k0", .75) + pop("#s8-k1", 1.05)
@@ -381,59 +381,70 @@ def s8(S):
     js += pose("s8-d", d, {"armR": (-96, -6)}, .4) + fr("#s8-tr-door", d + .4, .55, {"scaleX": 0}, {"scaleX": 1}, "power2.out", svgOrigin="0 0")
     js += pose("s8-d", d + 1.1, HOLD, .4)
     js += to("#s8-k0", S.at(0, .52), .2, "power1.out", scale=1.1, color=TMS, transformOrigin="0% 50%") + to("#s8-k0", S.at(0, .70), .25, scale=1)
-    js += to("#s8-k1", S.at(0, .74), .2, "power1.out", scale=1.08, color=TMS, transformOrigin="0% 50%") + to("#s8-k1", S.at(0, .97), .25, scale=1)
+    js += to("#s8-k1", S.at(0, .74), .2, "power1.out", scale=1.05, color=TMS, transformOrigin="0% 50%") + to("#s8-k1", S.at(0, .97), .25, scale=1)
     return body, js, [(.4, "notification", .28), (a, "click-soft", .5), (d + .5, "whoosh-short", .2)]
 
 
-# ================================================================ 9. Pickup at the warehouse
+# ================================================================ 9. Pickup: delivery staff -> driver
 def s9(S):
     T, D = S.T, S.D
-    w = sky(gid="s9sky") + skyline(500, 1420) + ground() + warehouse_wall(-200, 760, 60, 400, 440, top=250)
-    tx = 1330; ts = 1.35
-    w += truck("s9-tr", tx, scale=ts, driver=True)
-    w += motorbike("s9-m", 1010, scale=1.3, rider_op=0, parcels=2, parcel_op=0)
-    bx = [(300, 0, 96, 74), (400, 0, 96, 74), (300, 1, 96, 74)]        # larger boxes -> truck
-    sm = [(510, 0, 75, 55), (512, 1, 65, 49)]                          # parcels -> motorbike
-    ids = []
-    for i, (x, l, bw, bh) in enumerate(bx):
-        y = FY - bh * (l + 1); w += f'<g id="s9-b{i}">{carton(x, y, bw, bh)}</g>'; ids.append((x + bw / 2, y))
-    for i, (x, l, bw, bh) in enumerate(sm):
-        y = FY - 55 - (49 if l else 0); w += f'<g id="s9-p{i}">{carton(x, y, bw, bh)}</g>'; ids.append((x + bw / 2, y))
-    w += fig("s9-w", "wh_m", 190, pose={"armR": (-70, -10)}) + fig("s9-d", "delivery", 700, flip=True, pose=HOLD, hand=pda_svg("s9-d"))
+    w = sky(gid="s9sky") + skyline(500, 1420) + ground() + warehouse_wall(-200, 760, 40, 420, 440, top=250)
+    tx, ts, off = 1405, 1.28, 590
+    w += truck("s9-tr", tx, scale=ts, driver=True).replace('id="s9-tr-drv"', 'id="s9-tr-drv" opacity="0"')
+    w += fig("s9-w", "wh_m", 130, pose={"armR": (-70, -10)})
+    k = 1.25
+    big = [(12, -28 - 66, 88, 66), (104, -28 - 66, 88, 66), (58, -28 - 132, 88, 66)]       # on the trolley, for the truck
+    hx = 370
+    cartsvg = st.trolley("s9-k", "", 0); cartsvg = cartsvg[:cartsvg.index('<g id="s9-k-code">')] + "</g>"
+    w += f'<g transform="translate({hx},{FY})"><g id="s9-mv"><g transform="scale({k})">{cartsvg}' + "".join(f'<g id="s9-b{i}">{carton(*b)}</g>' for i, b in enumerate(big)) + "</g></g></g>"
+    w += fig("s9-d", "delivery", hx - 74, pose=HOLD, hand=pda_svg("s9-d"))
+    w += fig("s9-v", "driver", 1310, flip=True)
+    mx = 900
+    w += motorbike("s9-m", mx, scale=1.3, rider_op=0, parcels=2, parcel_op=0)
+    sm = [(668, 0, 75, 55), (673, 1, 65, 49)]                                              # parcels, for the motorbike
+    for i, (x, l, bw, bh) in enumerate(sm): w += f'<g id="s9-p{i}">{carton(x, FY - 55 - 49 * l, bw, bh)}</g>'
     body = svg(w)
+    ids = [(hx + (b[0] + b[2] / 2) * k, FY + b[1] * k + 14) for b in big] + [(x + bw / 2, FY - 55 - 49 * l + (2 if l == 0 else -1)) for x, l, bw, bh in sm]
     for i, (x, y) in enumerate(ids):
-        body += f'<div id="s9-n{i}" class="abs" style="left:{x-26}px;top:{y+4 if i>2 else y+10}px;width:52px;height:52px;border-radius:50%;background:{INK};color:#fff;font-size:30px;font-weight:900;text-align:center;line-height:52px;opacity:0">{i+1}</div>'
+        body += f'<div id="s9-n{i}" class="abs" style="left:{x-25:.0f}px;top:{y:.0f}px;width:50px;height:50px;border-radius:50%;background:{INK};color:#fff;font-size:30px;font-weight:900;text-align:center;line-height:50px;opacity:0">{i+1}</div>'
     body += phone("s9-ph", 640, 90, "Pickup", f'<div class="pn"><div class="lbl">Goods checked</div><div class="big">5 of 5 boxes</div><div style="position:relative;margin-top:24px"><div id="s9-btn" class="btn abs" style="left:0;right:0;background:{ORANGE};color:{INK};font-size:30px">Confirm pickup</div><div id="s9-done" class="btn abs" style="left:0;right:0;background:{GREEN};font-size:30px;opacity:0">Pickup complete</div></div></div>', w=380, h=410, op=0)
+    body += f'<div id="s9-ho" class="abs" style="left:1130px;top:250px;width:430px;height:92px;opacity:0"><div class="card" style="position:relative;width:100%;height:100%;font-size:36px;gap:16px">{check(54)}Handed to driver</div></div>'
     rows = "".join(row(f"s9-r{i}", 18 + i * 84, f"<b>{ORDERS[i][0]}</b>" + tag(f"s9-a{i}", "Ready", AMBER) + tag(f"s9-s{i}", "Shipped", GREEN, 0), 70, extra="font-size:30px") for i in range(3))
     body += mon("s9-m1", 1130, 90, 640, 380, "Shipments", f'<div class="pn">{rows}</div>', "WMS", op=0)
     js = ""
-    for i in range(5):
-        js += pop(f"#s9-n{i}", .55 + i * .3, .22)
-    js += show("#s9-ph", 1.5, .4, 40)
-    c = 2.45
-    js += tap("s9-d", c - .3) + press("#s9-btn", c) + fade("#s9-btn", c + .1, 0, .06) + fade("#s9-done", c + .15, 1, .15)
+    for i in range(5): js += pop(f"#s9-n{i}", .55 + i * .28, .22)
+    js += show("#s9-ph", 1.4, .4, 40)
+    c = 2.4
+    js += tap("s9-d", c - .3) + press("#s9-btn", c) + fade("#s9-btn", c + .1, 0, .06) + fade("#s9-done", c + .15, 1, .15) + pose("s9-w", c, {"armR": REST["armR"]})
     for i in range(5): js += fade(f"#s9-n{i}", c + .4, 0, .15)
-    l = c + .55
-    for i, (x, _, bw, bh) in enumerate(sm):   # onto the rack of the bike
-        px, py, pw, ph_ = [(-108, -122, 58, 42), (-104, -160, 50, 38)][i]
-        gx, gy = 1010 + px * 1.3, FY + py * 1.3
-        t = l + i * .22
-        js += to(f"#s9-p{i}", t, .7, "power1.inOut", x=gx - x) + to(f"#s9-p{i}", t, .35, "power2.out", y=gy - (FY - 55 - 49 * i) - 60) + to(f"#s9-p{i}", t + .35, .35, "power2.in", y=gy - (FY - 55 - 49 * i))
-        js += f'tl.set("#s9-p{i}",{{opacity:0}},{t+.71:.2f});\ntl.set("#s9-m-p{i}",{{opacity:1}},{t+.7:.2f});\n'
-    js += fr("#s9-tr-door", l - .1, .35, {"scaleX": 0}, {"scaleX": 1}, "power2.out", svgOrigin="0 0")
-    for i, k in enumerate([2, 1, 0]):          # into the truck from the rear
-        x, lv, bw, bh = bx[k]; t = l + .3 + i * .28; y0 = FY - bh * (lv + 1)
-        js += to(f"#s9-b{k}", t, .8, "power1.inOut", x=tx - 10 - x) + to(f"#s9-b{k}", t, .4, "power2.out", y=FY - 330 - y0) + to(f"#s9-b{k}", t + .4, .4, "power2.in", y=FY - 190 - y0)
-        js += fade(f"#s9-b{k}", t + .68, 0, .12)
-    g = l + 2.05
-    js += to("#s9-tr-door", g - .3, .3, scaleX=0, svgOrigin="0 0") + fade("#s9-d", g - .45, 0, .2) + fade("#s9-m-rider", g - .4, 1, .2)
-    js += to("#s9-tr", g + .1, 1.9, "power2.in", x=900) + to("#s9-m", g + .45, 1.9, "power2.in", x=1200)
-    js += fade("#s9-ph", g, 0, .25) + show("#s9-m1", max(T[1] - .1, g - .2), .35, 30)
-    sh = max(S.at(1, .5), g + .6)
+    l = c + .65
+    for i, (x, lv, bw, bh) in enumerate(sm):                                                # onto the rack of the bike
+        px, py = [(-108, -122), (-104, -160)][i]
+        dx, dy = mx + px * 1.3 - x, py * 1.3 + 55 + 49 * lv
+        t = l + i * .3
+        js += to(f"#s9-p{i}", t, .6, "power1.inOut", x=dx) + to(f"#s9-p{i}", t, .3, "power2.out", y=dy - 40) + to(f"#s9-p{i}", t + .3, .3, "power2.in", y=dy)
+        js += f'tl.set("#s9-p{i}",{{opacity:0}},{t+.61:.2f});\ntl.set("#s9-m-p{i}",{{opacity:1}},{t+.6:.2f});\n'
+    h = T[1] - .35                                                                          # trolley to the driver
+    js += pose("s9-d", h - .1, PUSH, .3) + to("#s9-mv", h, 1.4, "sine.inOut", x=off) + walk_on("s9-d", h, h + 1.4, off)
+    js += fade("#s9-ph", h + .3, 0, .25)
+    js += fr("#s9-tr-door", h + .7, .35, {"scaleX": 0}, {"scaleX": 1}, "power2.out", svgOrigin="0 0")
+    a = h + 1.45
+    js += pose("s9-v", a - .2, {"armR": (-72, -14), "armL": (66, 14)}, .3)
+    for q, i in enumerate((2, 1, 0)):                                                       # driver takes each box and loads it
+        bx, by, bw, bh = big[i]; t = a + q * .42
+        gx = (tx + 30 - (hx + off)) / k - bx; gy = -190 / k - by
+        js += to(f"#s9-b{i}", t, .62, "power1.inOut", x=gx) + to(f"#s9-b{i}", t, .3, "power2.out", y=gy - 26) + to(f"#s9-b{i}", t + .3, .32, "power2.in", y=gy) + fade(f"#s9-b{i}", t + .52, 0, .12)
+    e = a + 1.6
+    js += pop("#s9-ho", e - .25) + pose("s9-v", e - .1, REST, .3)
+    js += fade("#s9-d", e + .1, 0, .2) + fade("#s9-m-rider", e + .15, 1, .2) + to("#s9-tr-door", e, .3, scaleX=0, svgOrigin="0 0")
+    js += fade("#s9-v", e + .45, 0, .2) + fade("#s9-tr-drv", e + .5, 1, .2)
+    m = max(T[2] - .1, e + 1.05)
+    js += fade("#s9-ho", m, 0, .2) + show("#s9-m1", m + .15, .35, 30)
+    js += to("#s9-tr", e + .9, 1.9, "power2.in", x=900) + to("#s9-m", e + 1.3, 2.0, "power2.in", x=1300) + fade("#s9-mv", e + 1.0, 0, .3)
+    js += pose("s9-w", e + 1.0, {"armR": (-150, -24)}, .3)
+    sh = max(S.at(2, .45), m + .9)
     for i in range(3): js += swap(f"#s9-a{i}", f"#s9-s{i}", sh + i * .22)
-    js += pose("s9-w", c, {"armR": REST["armR"]})
-    js += pose("s9-w", g + .6, {"armR": (-150, -24)}, .3)
-    return body, js, [(c, "click-soft", .5), (sh, "chime", .24)]
+    return body, js, [(c, "click-soft", .5), (e - .25, "ping", .25), (sh, "chime", .24)]
 
 
 # ================================================================ 10. Drop-off point
@@ -612,12 +623,12 @@ SCENES = [
     Scene(1, "", s1, lead=.6, tail=.5),
     Scene(2, "New order", s2, tail=.9),
     Scene(3, "Delivery orders", s3, tail=.9),
-    Scene(4, "Grouping and stock check", s4, gaps={1: .5}, tail=1.3),
+    Scene(4, "Grouping and stock check", s4, gaps={1: .5, 2: 1.0}, tail=1.3),
     Scene(5, "Picking", s5, lead=.8, gaps={1: 1.7}, tail=1.0),
     Scene(6, "Checked and ready to ship", s6, gaps={1: .3}, tail=1.0),
     Scene(7, "Trip planning", s7, lead=1.0, gaps={1: .5, 2: .4, 3: .5, 4: 1.1}, tail=1.3),
-    Scene(8, "Driver accepts the trip", s8, tail=1.0),
-    Scene(9, "Pickup at the warehouse", s9, gaps={1: 1.4}, tail=.9),
+    Scene(8, "Driver accepts the trips", s8, tail=1.0),
+    Scene(9, "Pickup at the warehouse", s9, gaps={1: .5, 2: 1.0}, tail=1.0),
     Scene(10, "Handover at the drop-off point", s10, tail=1.0),
     Scene(11, "Delivery to the customer", s11, lead=.8, tail=1.3),
     Scene(12, "Partial delivery", s12, lead=.9, tail=1.0),
@@ -629,13 +640,13 @@ SUBS = [
     ["Every day, a warehouse has to pick, dispatch|and deliver a large number of orders.", "The TMS connects it all in one single flow."],
     ["Orders are created in the warehouse system, the WMS,|and sent to the TMS automatically.", "No retyping needed."],
     ["The TMS creates a delivery order for each one.", "Delivery staff can preview them right on their phones."],
-    ["The system groups orders and sends them|to the warehouse to reserve stock.", "If stock is short, the TMS regroups the orders to fit."],
+    ["The WMS groups the orders and reserves stock.", "If stock is short, it regroups the orders to fit.", "The TMS inherits those groups automatically."],
     ["The warehouse picks goods group by group.", "Once picking is done,|the status updates in the TMS right away."],
     ["Goods are counted and confirmed as ready.", "Dispatchers know exactly which orders can go out."],
-    ["Motorbike orders go straight out for delivery.", "For truck orders, the TMS groups nearby stops by location,|using latitude and longitude.",
-     "It checks the trucks at your distribution center,|then recommends how many to use, and which sizes.", "Accept the plan automatically, or adjust it by hand.", "One click sends each trip to its driver."],
+    ["Motorbike orders go straight out for delivery.", "For truck orders, the TMS groups nearby stops into trips,|using latitude and longitude.",
+     "It checks the trucks at your distribution center,|then recommends how many to use, and which sizes.", "Accept the plan automatically, or adjust it by hand.", "One driver can carry several trips,|and one click sends them all."],
     ["Drivers accept trips right in the app,|and know exactly how many orders|and how much cargo they will carry."],
-    ["Delivery staff check and confirm the goods at the warehouse.", "The warehouse system records the shipment|at the same moment."],
+    ["Delivery staff check and confirm the goods at the warehouse.", "They hand the truck goods over to the driver.", "The warehouse system records the shipment|at the same moment."],
     ["For truck orders, the driver brings the goods|to a drop-off point and hands them to the delivery staff.", "Both sides confirm in the app."],
     ["On arrival, delivery staff check in, hand over the goods,|take photos as proof of delivery|and confirm the cash collected.", "The order is complete."],
     ["Partial delivery, a return or a new delivery date:|every case is recorded on the spot, with a reason."],

@@ -52,4 +52,4 @@ Hình vẽ dùng chung: `tools/tms_kit.py`. Mã đơn, khách hàng, địa ch�
 | --- | --- |
 | 14 cảnh | xong |
 | Check | qua (0 lỗi) |
-| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) · v2 (cảnh 7: gom chuyến theo lat/long, gợi ý số xe và cỡ xe, tự động / thủ công; thêm phụ đề): tms-demo-v2.mp4 (2:37), phụ đề rời video-tms/subtitles.srt |
+| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) · v2 (cảnh 7: gom chuyến theo lat/long, gợi ý số xe và cỡ xe, tự động / thủ công; thêm phụ đề): tms-demo-v2.mp4 (2:37) · v3 (WMS gom nhóm đơn, TMS thừa kế; NVGH và tài xế là hai người, NVGH giao hàng cho tài xế; một tài xế chở nhiều trip): tms-demo-v3.mp4 (2:44), phụ đề rời video-tms/subtitles.srt |
