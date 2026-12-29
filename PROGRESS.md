@@ -35,3 +35,19 @@ Render: `cd video-cxad && node ../.claude/skills/hyperframes/scripts/plugin-cli.
 | Phần 4 – Kiểm & Bàn giao (04K.3, bước 1–5) + kết | xong |
 | Check | qua (0 lỗi) |
 | Render bản đầy đủ | v1: video-cxad/renders/quy-trinh-kho-cxad-full-v1.mp4 · v2 (phụ đề quy đổi bằng số, nhãn LPN + mã vị trí to hơn): quy-trinh-kho-cxad-full-v2.mp4 · v3 (ô điều kiện khớp mũi tên): quy-trinh-kho-cxad-full-v3.mp4 |
+
+# Video demo TMS (tiếng Anh, có giọng đọc)
+
+Nguồn: `source/TMS_demo_script.md` · Nhân vật: `design/model-tms.png` (đã duyệt) · Giọng đọc: Kokoro `am_michael` (đã chọn)
+1. `python3 tools/tms_audio.py voice` (cần `pip install kokoro-onnx soundfile numpy`): giọng đọc từng câu + `tools/tms_timing.json`
+2. `python3 tools/build_tms.py`: dựng `video-tms/`, in tổng thời lượng TOTAL
+3. `python3 tools/tms_audio.py music <TOTAL>`: nhạc nền tự tổng hợp
+4. `cd video-tms && node ../.claude/skills/hyperframes/scripts/plugin-cli.mjs render -o renders/<tên>.mp4`
+
+Hình vẽ dùng chung: `tools/tms_kit.py`. Mã đơn, khách hàng, địa chỉ, số tiền, số lượng là minh họa.
+
+| Phần | Trạng thái |
+| --- | --- |
+| 14 cảnh | xong |
+| Check | qua (0 lỗi) |
+| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) |

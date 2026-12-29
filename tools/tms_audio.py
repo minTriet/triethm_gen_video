@@ -1,0 +1,85 @@
+"""Voiceover (Kokoro, am_michael) + synthesized music bed for ./video-tms.
+Needs: pip install kokoro-onnx soundfile numpy.   python3 tools/tms_audio.py voice | music <seconds>
+Writes assets/voice/sNN-K.wav (scene NN, sentence K) and tools/tms_timing.json (sentence lengths)."""
+import json, os, sys
+import numpy as np, soundfile as sf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+A = os.path.join(HERE, "..", "video-tms", "assets")
+VO = [
+    ["Every day, a warehouse has to pick, dispatch and deliver a large number of orders.", "The TMS connects it all in one single flow."],
+    ["Orders are created in the warehouse system, the WMS, and sent to the TMS automatically.", "No retyping needed."],
+    ["The TMS creates a delivery order for each one.", "Delivery staff can preview them right on their phones."],
+    ["The system groups orders and sends them to the warehouse to reserve stock.", "If stock is short, the TMS regroups the orders to fit."],
+    ["The warehouse picks goods group by group.", "Once picking is done, the status updates in the TMS right away."],
+    ["Goods are counted and confirmed as ready.", "Dispatchers know exactly which orders can go out."],
+    ["Motorbike orders go straight out for delivery.", "Truck orders are planned into trips, automatically or by hand, based on vehicle capacity.", "One click sends the trip to the driver."],
+    ["Drivers accept trips right in the app, and know exactly how many orders and how much cargo they will carry."],
+    ["Delivery staff check and confirm the goods at the warehouse.", "The warehouse system records the shipment at the same moment."],
+    ["For truck orders, the driver brings the goods to a drop-off point and hands them to the delivery staff.", "Both sides confirm in the app."],
+    ["On arrival, delivery staff check in, hand over the goods, take photos as proof of delivery and confirm the cash collected.", "The order is complete."],
+    ["Partial delivery, a return or a new delivery date: every case is recorded on the spot, with a reason."],
+    ["Delivery results are sent back to the warehouse system.", "Returned goods go back into stock, so inventory matches reality."],
+    ["From the warehouse to the customer's hands, every step is clear in one system.", "TMS: connecting warehouse, dispatch and delivery."],
+]
+
+
+def trim(x, sr):
+    on = np.where(np.abs(x) > 0.008)[0]
+    return x[max(0, on[0] - int(.03 * sr)):on[-1] + int(.08 * sr)]
+
+
+def voice():
+    from kokoro_onnx import Kokoro
+    root = os.path.expanduser("~/.cache/hyperframes/tts")
+    find = lambda ext: next(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith(ext))
+    k = Kokoro(find(".onnx"), find(".bin"))
+    timing = []
+    for i, sents in enumerate(VO):
+        marks = []
+        for s in sents:
+            x, sr = k.create(s, voice="am_michael", speed=1.0, lang="en-us")
+            x = trim(x, sr)
+            sf.write(os.path.join(A, "voice", f"s{i+1:02d}-{len(marks)+1}.wav"), x, sr, subtype="PCM_16")
+            marks.append(round(len(x) / sr, 3))
+        timing.append(marks); print(i + 1, marks, flush=True)
+    json.dump(timing, open(os.path.join(HERE, "tms_timing.json"), "w"))
+
+
+def music(total):
+    sr, bpm = 44100, 92
+    b = 60 / bpm; n = int(total * sr); L, R = np.zeros(n), np.zeros(n)
+
+    def add(t, f, d, amp, kind, pan=0.0):
+        i = int(t * sr)
+        if i >= n: return
+        m = min(int(d * sr), n - i); x = np.arange(m) / sr; w = 2 * np.pi * f * x
+        if kind == "pad":
+            env = np.minimum(x / .7, 1) * np.minimum((d - x) / .9, 1).clip(0)
+            y = (np.sin(w) + .35 * np.sin(2 * w + .4) + .5 * np.sin(w * 1.004)) * env
+        elif kind == "mar":
+            y = np.sin(w) * np.exp(-x * 5.5) + .28 * np.sin(3.98 * w) * np.exp(-x * 20)
+        else:
+            y = (np.sin(w) + .3 * np.sin(2 * w)) * np.exp(-x * 2.2) * np.minimum(x / .01, 1)
+        L[i:i+m] += amp * (1 - pan) * y; R[i:i+m] += amp * (1 + pan) * y
+    hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    prog = [(48, [60, 64, 67, 71]), (45, [57, 60, 64, 67]), (41, [57, 60, 65, 69]), (43, [59, 62, 67, 69])]
+    pat = [0, 2, 1, 3, 2, 1, 3, 2]
+    bar = 4 * b
+    for k in range(int(total / bar) + 1):
+        root, ch = prog[k % 4]
+        t = k * bar
+        for j, m in enumerate(ch): add(t, hz(m), bar + .8, .045, "pad", (-1) ** j * .3)
+        add(t, hz(root), 1.6, .16, "bass"); add(t + 2.5 * b, hz(root), 1.0, .10, "bass")
+        if k >= 1:
+            for s in range(8):
+                if (k * 5 + s * 3) % 7 == 0: continue
+                add(t + s * b / 2, hz(ch[pat[s]] + 12), .8, .085 if s % 4 == 0 else .06, "mar", .35 if s % 2 else -.35)
+    y = np.stack([L, R], 1); f = int(3 * sr)
+    y[:int(.8*sr)] *= np.linspace(0, 1, int(.8*sr))[:, None]; y[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+    y *= .5 / np.abs(y).max()
+    sf.write(os.path.join(A, "music", "bed.wav"), y, sr, subtype="PCM_16")
+
+
+if __name__ == "__main__":
+    voice() if sys.argv[1] == "voice" else music(float(sys.argv[2]))

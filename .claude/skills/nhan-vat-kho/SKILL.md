@@ -22,6 +22,18 @@ Code vẽ: `tools/kit.py` → `stick(fid, role, ...)`; màu và nhãn trong `ROL
 | `transport` | Đội vận tải (dùng cả cho **Tài xế xe tải**) | Áo + mũ xám `#8C96A3` | Đứng cạnh xe tải, ký giấy |
 | `instructor` | Giảng viên | Sơ mi xanh, cà vạt cam | Vẫy tay mở đầu, giơ ngón cái kết |
 
+### Bộ nhân vật video TMS (đã duyệt)
+
+Bảng duyệt: `design/model-tms.png` (`python3 tools/model_tms.py`). Áo thun có tay, không mũ bảo hộ, phân biệt bằng màu áo và tóc (`HAIR` trong `tools/kit.py`).
+
+| `role` | Vai | Hình |
+| --- | --- | --- |
+| `wh_m` / `wh_f` | Nhân viên kho nam / nữ | Áo xanh dương `#2F7DE1`; tóc ngắn / tóc đuôi ngựa |
+| `delivery` | Nhân viên giao hàng | Áo + nón lưỡi trai cam `#F57C1F` |
+| `driver` | Tài xế xe tải | Áo xám `#8C96A3`, tóc bạc, ria mép |
+| `dispatcher` | Nhân viên điều phối (nữ) | Áo trắng, tóc bob đen |
+| `shop_f` / `shop_m` | Chủ cửa hàng / khách hàng | Áo hồng + tạp dề, tóc búi / áo xanh ngọc |
+
 Đổi nhãn theo video (ví dụ "Nhân viên XLCT", "Tài xế xe tải") nhưng giữ nguyên `role` và màu.
 
 ## Quy tắc chung

@@ -38,6 +38,14 @@ ROLE = {  # vest colour + label for each role (series bible)
     "transport": ("#8C96A3", "Đội vận tải"),
     "instructor": ("#1F5FBF", "Giảng viên"),
     "manager": ("#16478F", "Quản lý kho"),
+    # TMS demo cast (English): plain shirts with sleeves, told apart by colour and hair
+    "wh_m": ("#2F7DE1", "Warehouse staff"),
+    "wh_f": ("#2F7DE1", "Warehouse admin"),
+    "delivery": ("#F57C1F", "Delivery staff"),
+    "driver": ("#8C96A3", "Truck driver"),
+    "dispatcher": ("#FFFFFF", "Dispatcher"),
+    "shop_f": ("#E8618C", "Shop owner"),
+    "shop_m": ("#3FA796", "Customer"),
 }
 
 FONT = "'Be Vietnam Pro'"
@@ -168,11 +176,45 @@ OUTFIT = {  # role -> (top, hat)
     "checker": ("vest", True), "transport": ("vest", True),
     "planner": ("shirt", False), "instructor": ("shirt_tie", False),
     "manager": ("manager", False),
+    "wh_m": ("polo", False), "wh_f": ("polo", False), "delivery": ("polo", False),
+    "driver": ("polo", False), "dispatcher": ("polo", False),
+    "shop_f": ("apron", False), "shop_m": ("polo", False),
 }
+HAIR = {  # role -> (style, colour); only the TMS demo cast has hair
+    "wh_m": ("short", "#2A2320"), "wh_f": ("ponytail", "#3B2417"), "delivery": ("cap", "#F57C1F"),
+    "driver": ("older", "#9AA3AE"), "dispatcher": ("bob", "#1F1A1C"),
+    "shop_f": ("bun", "#5A3320"), "shop_m": ("short", "#6B4226"),
+}
+
+
+def hair_svg(role):
+    """(behind head, over head) markup for a role's hair / cap."""
+    if role not in HAIR:
+        return "", ""
+    kind, col = HAIR[role]
+    st = f'fill="{col}" stroke="{C["ink"]}" stroke-width="3" stroke-linejoin="round"'
+    crown = "M-20,-128 Q-24,-150 0,-151 Q24,-150 20,-128 Q17,-139 7,-140 Q-8,-141 -20,-128 Z"
+    if kind == "short":
+        return "", f'<path d="{crown}" {st}/>'
+    if kind == "older":   # receding grey hair, moustache
+        return "", (f'<path d="M-20,-124 Q-25,-147 -4,-149 Q-15,-141 -16,-126 Z M20,-124 Q25,-147 4,-149 Q15,-141 16,-126 Z" {st}/>'
+                    f'<path d="M-8,-119 Q0,-125 8,-119 Q0,-117 -8,-119 Z" fill="{col}" stroke="{C["ink"]}" stroke-width="1.6"/>')
+    if kind == "ponytail":
+        return (f'<path d="M12,-143 Q40,-146 34,-118 Q31,-106 25,-104 Q28,-122 14,-131 Z" {st}/>',
+                f'<path d="{crown}" {st}/>')
+    if kind == "bob":
+        return (f'<path d="M-24,-104 Q-30,-152 0,-153 Q30,-152 24,-104 Q12,-101 0,-104 Q-12,-101 -24,-104 Z" {st}/>',
+                f'<path d="{crown}" {st}/>')
+    if kind == "bun":
+        return (f'<circle cx="0" cy="-154" r="10" {st}/>', f'<path d="{crown}" {st}/>')
+    return "", (f'<path d="M-19,-138 Q-19,-156 0,-156 Q19,-156 19,-138 Z" {st}/>'      # cap, peak to the right
+                f'<path d="M-19,-138 L31,-138" stroke="{C["ink"]}" stroke-width="6" stroke-linecap="round"/>')
+
+
 REST = {"armL": (16, -8), "armR": (-16, 8), "legL": (8, -2), "legR": (-8, 2)}
 
 
-def _limb(fid, side, kind, ang, ang2, extra=""):
+def _limb(fid, side, kind, ang, ang2, extra="", sleeve=None):
     """Two-segment limb. kind 'arm' or 'leg'. Rotations are SVG degrees (clockwise)."""
     ink = C["ink"]
     if kind == "arm":
@@ -185,8 +227,10 @@ def _limb(fid, side, kind, ang, ang2, extra=""):
         fx = -8 if side == "L" else 8
         end = f'<line x1="0" y1="29" x2="{fx}" y2="30" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>'
         seg2 = "shin"
+    slv = (f'<line x1="0" y1="0" x2="0" y2="15" stroke="{ink}" stroke-width="15" stroke-linecap="round"/>'
+           f'<line x1="0" y1="0" x2="0" y2="15" stroke="{sleeve}" stroke-width="10" stroke-linecap="round"/>') if sleeve else ""
     return (f'<g transform="translate({root[0]},{root[1]})"><g id="{fid}-{kind}{side}" transform="rotate({ang})">'
-            f'<line x1="0" y1="0" x2="0" y2="{a}" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>'
+            f'<line x1="0" y1="0" x2="0" y2="{a}" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>{slv}'
             f'<g transform="translate(0,{a})"><g id="{fid}-{seg2}{side}" transform="rotate({ang2})">'
             f'<line x1="0" y1="0" x2="0" y2="{b}" stroke="{ink}" stroke-width="6" stroke-linecap="round"/>{end}{extra}'
             f'</g></g></g></g>')
@@ -234,6 +278,12 @@ def stick(fid, role="picker", scale=1.0, label=False, pose=None, hand_r="", hand
                 f'<path d="M15,-101 L3,-104 L3,-61 L16,-63 Z" fill="{col}" stroke="{ink}" stroke-width="2.5" stroke-linejoin="round"/>'
                 f'<rect x="-15.5" y="-83" width="12.5" height="5" fill="#EEF2F6"/><rect x="3" y="-83" width="12.5" height="5" fill="#EEF2F6"/>'
                 f'<rect x="-15.8" y="-72" width="12.8" height="5" fill="#EEF2F6"/><rect x="3" y="-72" width="12.8" height="5" fill="#EEF2F6"/>')
+    elif top in ("polo", "apron"):
+        collar = "#fff" if role != "dispatcher" else "#DDE5EF"
+        apron = (f'<path d="M-9,-92 L9,-92 L12,-58 L-12,-58 Z" fill="#FFF3D6" stroke="{ink}" stroke-width="2.2" stroke-linejoin="round"/>'
+                 f'<path d="M-9,-92 L-7,-103 M9,-92 L7,-103" stroke="{ink}" stroke-width="2.2"/>') if top == "apron" else ""
+        body = (f'<path d="M-15,-101 Q0,-107 15,-101 L14,-60 Q0,-57 -14,-60 Z" fill="{col}" stroke="{ink}" stroke-width="3" stroke-linejoin="round"/>'
+                f'<path d="M-8,-104 L0,-95 L8,-104" fill="{collar}" stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>{apron}')
     else:
         tie = ""
         if top == "shirt_tie":
@@ -247,9 +297,11 @@ def stick(fid, role="picker", scale=1.0, label=False, pose=None, hand_r="", hand
                    f'<rect x="-12.3" y="-84" width="5.6" height="2.4" fill="#fff"/>')
         body = (f'<path d="M-15,-100 Q0,-108 15,-100 L14,-61 Q0,-58 -14,-61 Z" fill="{shirt}" stroke="{ink}" stroke-width="3" stroke-linejoin="round"/>'
                 f'<path d="M-7,-104 L0,-96 L7,-104" fill="#fff" stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>{tie}')
-    head = (f'<circle cx="0" cy="-127" r="19" fill="#fff" stroke="{ink}" stroke-width="5.5"/>'
+    hair_back, hair_front = hair_svg(role)
+    head = (f'{hair_back}<circle cx="0" cy="-127" r="19" fill="#fff" stroke="{ink}" stroke-width="5.5"/>'
             f'<circle cx="-6.5" cy="-129" r="2.8" fill="{ink}"/><circle cx="6.5" cy="-129" r="2.8" fill="{ink}"/>'
             f'<path d="M-6,-119 Q0,-114 6,-119" fill="none" stroke="{ink}" stroke-width="2.6" stroke-linecap="round"/>')
+    head += hair_front
     if hat:
         head += (f'<path d="M-19,-133 Q-19,-152 0,-153 Q19,-152 19,-133 Z" fill="{col}" stroke="{ink}" stroke-width="3" stroke-linejoin="round"/>'
                  f'<path d="M-2,-152 L-2,-134 M2,-152 L2,-134" stroke="{ink}" stroke-width="1.5" opacity="0.35"/>'
@@ -262,8 +314,8 @@ def stick(fid, role="picker", scale=1.0, label=False, pose=None, hand_r="", hand
                f'<text x="0" y="-184" text-anchor="middle" font-family="{FONT}" font-weight="700" font-size="24" fill="#fff">{txt}</text>'
                f'<polygon points="-8,-171 8,-171 0,-161" fill="{ink}"/></g>')
     legs = _limb(fid, "L", "leg", *p["legL"]) + _limb(fid, "R", "leg", *p["legR"])
-    arms_back = _limb(fid, "L", "arm", *p["armL"], extra=hand_l)
-    arms_front = _limb(fid, "R", "arm", *p["armR"], extra=hand_r)
+    arms_back = _limb(fid, "L", "arm", *p["armL"], extra=hand_l, sleeve=col if role in HAIR else None)
+    arms_front = _limb(fid, "R", "arm", *p["armR"], extra=hand_r, sleeve=col if role in HAIR else None)
     fl = ' transform="scale(-1,1)"' if flip else ""
     return (f'<g transform="scale({scale})"><g id="{fid}-body"{fl}>'
             f'<ellipse cx="0" cy="3" rx="30" ry="6" fill="#000" opacity="0.10"/>'
