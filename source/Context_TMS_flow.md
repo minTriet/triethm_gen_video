@@ -13,7 +13,7 @@ Anything not covered here is unknown. See "Open questions" rather than guessing.
 
 1. The truck driver and the delivery staff member are two different people. Delivery staff hand the goods to the driver.
 2. One driver can carry the goods of several trips.
-3. Orders are grouped in the WMS. The TMS inherits that grouping and does not create it.
+3. Orders are grouped in the WMS. The TMS inherits that grouping and does not create it. When stock is short, the WMS also does the regrouping.
 
 ## 1. Summary
 
@@ -61,7 +61,7 @@ One flow connects them: order in the WMS → delivery order in the TMS → order
 ### Step 3. Grouping and stock reservation
 - The WMS groups the orders and reserves stock. [S]
 - The TMS inherits the groups from the WMS. It does not group orders itself at this step. [S]
-- Short stock: the orders are regrouped to fit, then confirmed. [S] The WMS does the regrouping: this follows from grouping being a WMS task, but was not stated. [A]
+- Short stock: the WMS regroups the orders to fit, then the group is confirmed. [S]
 - How regrouping works: the order that cannot be filled moves to a "Next group" and the rest of its group goes ahead. [A]
 - The rule for forming groups is not specified. The location rule in step 6 is for trips, not for these groups.
 
