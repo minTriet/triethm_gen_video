@@ -40,9 +40,9 @@ The video follows customer orders from the warehouse to the customer's door in 1
 
 ## Scene 7. Planning the trips
 
-**Visual:** A female dispatcher in white. Orders split into motorbike and truck columns; truck orders load as the capacity bar fills. She drags one more in, confirms, and sends it to the driver.
+**Visual:** A female dispatcher in white. Orders split into motorbike and truck columns; motorbike orders go out. Truck orders drop onto a map as pins by latitude and longitude, and nearby stops become two groups. The TMS lists the trucks at the DC (three 1-ton, two 2-ton, one 5-ton) and recommends using 2 of 6. In Automatic mode it builds two trips with capacity bars and routes. She switches to Manual, drags one order from the 2-ton trip (99% to 88%) to the 1-ton trip (70% to 92%), and sends both trips.
 
-**Voiceover:** Motorbike orders go straight out for delivery. Truck orders are planned into trips, automatically or by hand, based on vehicle capacity. One click sends the trip to the driver.
+**Voiceover:** Motorbike orders go straight out for delivery. For truck orders, the TMS groups nearby stops by location, using latitude and longitude. It checks the trucks at your distribution center, then recommends how many to use, and which sizes. Accept the plan automatically, or adjust it by hand. One click sends each trip to its driver.
 
 ## Scene 8. The driver accepts the trip
 

@@ -1,0 +1,175 @@
+1
+00:00:00,600 --> 00:00:03,670
+Every day, a warehouse has to pick, dispatch
+
+2
+00:00:03,670 --> 00:00:06,410
+and deliver a large number of orders.
+
+3
+00:00:06,480 --> 00:00:09,580
+The TMS connects it all in one single flow.
+
+4
+00:00:10,530 --> 00:00:14,640
+Orders are created in the warehouse system, the WMS,
+
+5
+00:00:14,640 --> 00:00:17,370
+and sent to the TMS automatically.
+
+6
+00:00:17,440 --> 00:00:19,150
+No retyping needed.
+
+7
+00:00:20,500 --> 00:00:23,770
+The TMS creates a delivery order for each one.
+
+8
+00:00:23,840 --> 00:00:27,130
+Delivery staff can preview them right on their phones.
+
+9
+00:00:28,480 --> 00:00:30,890
+The system groups orders and sends them
+
+10
+00:00:30,890 --> 00:00:33,270
+to the warehouse to reserve stock.
+
+11
+00:00:33,840 --> 00:00:37,800
+If stock is short, the TMS regroups the orders to fit.
+
+12
+00:00:39,650 --> 00:00:42,070
+The warehouse picks goods group by group.
+
+13
+00:00:43,840 --> 00:00:45,250
+Once picking is done,
+
+14
+00:00:45,250 --> 00:00:48,350
+the status updates in the TMS right away.
+
+15
+00:00:49,800 --> 00:00:52,720
+Goods are counted and confirmed as ready.
+
+16
+00:00:53,090 --> 00:00:56,380
+Dispatchers know exactly which orders can go out.
+
+17
+00:00:58,130 --> 00:01:01,220
+Motorbike orders go straight out for delivery.
+
+18
+00:01:01,780 --> 00:01:05,970
+For truck orders, the TMS groups nearby stops by location,
+
+19
+00:01:05,970 --> 00:01:08,990
+using latitude and longitude.
+
+20
+00:01:09,470 --> 00:01:12,320
+It checks the trucks at your distribution center,
+
+21
+00:01:12,320 --> 00:01:15,940
+then recommends how many to use, and which sizes.
+
+22
+00:01:16,510 --> 00:01:20,130
+Accept the plan automatically, or adjust it by hand.
+
+23
+00:01:21,300 --> 00:01:23,890
+One click sends each trip to its driver.
+
+24
+00:01:25,650 --> 00:01:27,900
+Drivers accept trips right in the app,
+
+25
+00:01:27,900 --> 00:01:30,220
+and know exactly how many orders
+
+26
+00:01:30,220 --> 00:01:32,690
+and how much cargo they will carry.
+
+27
+00:01:34,140 --> 00:01:37,850
+Delivery staff check and confirm the goods at the warehouse.
+
+28
+00:01:39,320 --> 00:01:41,630
+The warehouse system records the shipment
+
+29
+00:01:41,630 --> 00:01:43,180
+at the same moment.
+
+30
+00:01:44,540 --> 00:01:47,190
+For truck orders, the driver brings the goods
+
+31
+00:01:47,190 --> 00:01:51,240
+to a drop-off point and hands them to the delivery staff.
+
+32
+00:01:51,310 --> 00:01:53,430
+Both sides confirm in the app.
+
+33
+00:01:54,980 --> 00:01:59,130
+On arrival, delivery staff check in, hand over the goods,
+
+34
+00:01:59,130 --> 00:02:01,190
+take photos as proof of delivery
+
+35
+00:02:01,190 --> 00:02:03,520
+and confirm the cash collected.
+
+36
+00:02:03,590 --> 00:02:05,270
+The order is complete.
+
+37
+00:02:07,220 --> 00:02:11,210
+Partial delivery, a return or a new delivery date:
+
+38
+00:02:11,210 --> 00:02:14,680
+every case is recorded on the spot, with a reason.
+
+39
+00:02:16,130 --> 00:02:19,590
+Delivery results are sent back to the warehouse system.
+
+40
+00:02:20,160 --> 00:02:22,470
+Returned goods go back into stock,
+
+41
+00:02:22,470 --> 00:02:24,970
+so inventory matches reality.
+
+42
+00:02:26,420 --> 00:02:28,850
+From the warehouse to the customer's hands,
+
+43
+00:02:28,850 --> 00:02:31,320
+every step is clear in one system.
+
+44
+00:02:31,390 --> 00:02:35,160
+TMS: connecting warehouse, dispatch and delivery.

@@ -1,5 +1,5 @@
 """Voiceover (Kokoro, am_michael) + synthesized music bed for ./video-tms.
-Needs: pip install kokoro-onnx soundfile numpy.   python3 tools/tms_audio.py voice | music <seconds>
+Needs: pip install kokoro-onnx soundfile numpy.   python3 tools/tms_audio.py voice [scene] | words | music <seconds>
 Writes assets/voice/sNN-K.wav (scene NN, sentence K) and tools/tms_timing.json (sentence lengths)."""
 import json, os, sys
 import numpy as np, soundfile as sf
@@ -13,7 +13,11 @@ VO = [
     ["The system groups orders and sends them to the warehouse to reserve stock.", "If stock is short, the TMS regroups the orders to fit."],
     ["The warehouse picks goods group by group.", "Once picking is done, the status updates in the TMS right away."],
     ["Goods are counted and confirmed as ready.", "Dispatchers know exactly which orders can go out."],
-    ["Motorbike orders go straight out for delivery.", "Truck orders are planned into trips, automatically or by hand, based on vehicle capacity.", "One click sends the trip to the driver."],
+    ["Motorbike orders go straight out for delivery.",
+     "For truck orders, the TMS groups nearby stops by location, using latitude and longitude.",
+     "It checks the trucks at your distribution center, then recommends how many to use, and which sizes.",
+     "Accept the plan automatically, or adjust it by hand.",
+     "One click sends each trip to its driver."],
     ["Drivers accept trips right in the app, and know exactly how many orders and how much cargo they will carry."],
     ["Delivery staff check and confirm the goods at the warehouse.", "The warehouse system records the shipment at the same moment."],
     ["For truck orders, the driver brings the goods to a drop-off point and hands them to the delivery staff.", "Both sides confirm in the app."],
@@ -29,13 +33,17 @@ def trim(x, sr):
     return x[max(0, on[0] - int(.03 * sr)):on[-1] + int(.08 * sr)]
 
 
-def voice():
+def voice(only=None):
     from kokoro_onnx import Kokoro
     root = os.path.expanduser("~/.cache/hyperframes/tts")
     find = lambda ext: next(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs if f.endswith(ext))
     k = Kokoro(find(".onnx"), find(".bin"))
+    tj = os.path.join(HERE, "tms_timing.json")
+    old = json.load(open(tj)) if only else None
     timing = []
     for i, sents in enumerate(VO):
+        if only and i + 1 != only:
+            timing.append(old[i]); continue
         marks = []
         for s in sents:
             x, sr = k.create(s, voice="am_michael", speed=1.0, lang="en-us")
@@ -43,7 +51,23 @@ def voice():
             sf.write(os.path.join(A, "voice", f"s{i+1:02d}-{len(marks)+1}.wav"), x, sr, subtype="PCM_16")
             marks.append(round(len(x) / sr, 3))
         timing.append(marks); print(i + 1, marks, flush=True)
-    json.dump(timing, open(os.path.join(HERE, "tms_timing.json"), "w"))
+    json.dump(timing, open(tj, "w"))
+
+
+def words():
+    """Word times heard in each recorded sentence (needs faster-whisper) -> tools/tms_words.json, used by the subtitles."""
+    from faster_whisper import WhisperModel
+    m = WhisperModel("small.en", device="cpu", compute_type="int8")
+    out = {}
+    for i, sents in enumerate(VO):
+        for k in range(len(sents)):
+            key = f"s{i+1:02d}-{k+1}"
+            x, sr = sf.read(os.path.join(A, "voice", key + ".wav"), dtype="float32")
+            x = np.interp(np.arange(0, len(x) / sr, 1 / 16000), np.arange(len(x)) / sr, x).astype("float32")
+            segs, _ = m.transcribe(x, word_timestamps=True, beam_size=3)
+            out[key] = [[w.word.strip(), round(w.start, 2), round(w.end, 2)] for g in segs for w in g.words]
+            print(key, " ".join(w[0] for w in out[key]), flush=True)
+    json.dump(out, open(os.path.join(HERE, "tms_words.json"), "w"))
 
 
 def music(total):
@@ -82,4 +106,7 @@ def music(total):
 
 
 if __name__ == "__main__":
-    voice() if sys.argv[1] == "voice" else music(float(sys.argv[2]))
+    cmd = sys.argv[1]
+    if cmd == "voice": voice(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+    elif cmd == "words": words()
+    else: music(float(sys.argv[2]))

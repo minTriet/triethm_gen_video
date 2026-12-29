@@ -40,6 +40,7 @@ Render: `cd video-cxad && node ../.claude/skills/hyperframes/scripts/plugin-cli.
 
 Nguồn: `source/TMS_demo_script.md` · Nhân vật: `design/model-tms.png` (đã duyệt) · Giọng đọc: Kokoro `am_michael` (đã chọn)
 1. `python3 tools/tms_audio.py voice` (cần `pip install kokoro-onnx soundfile numpy`): giọng đọc từng câu + `tools/tms_timing.json`
+   Đọc lại một cảnh: `voice 7`. Sau khi đổi giọng đọc: `python3 tools/tms_audio.py words` (cần `faster-whisper`) để lấy mốc từng từ cho phụ đề, và sửa `SUBS` trong `tools/build_tms.py`
 2. `python3 tools/build_tms.py`: dựng `video-tms/`, in tổng thời lượng TOTAL
 3. `python3 tools/tms_audio.py music <TOTAL>`: nhạc nền tự tổng hợp
 4. `cd video-tms && node ../.claude/skills/hyperframes/scripts/plugin-cli.mjs render -o renders/<tên>.mp4`
@@ -51,4 +52,4 @@ Hình vẽ dùng chung: `tools/tms_kit.py`. Mã đơn, khách hàng, địa ch�
 | --- | --- |
 | 14 cảnh | xong |
 | Check | qua (0 lỗi) |
-| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) |
+| Render | v1: video-tms/renders/tms-demo-v1.mp4 (2:24, 1080p) · v2 (cảnh 7: gom chuyến theo lat/long, gợi ý số xe và cỡ xe, tự động / thủ công; thêm phụ đề): tms-demo-v2.mp4 (2:37), phụ đề rời video-tms/subtitles.srt |
