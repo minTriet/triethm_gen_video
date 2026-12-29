@@ -196,5 +196,5 @@ All values are invented. Do not use them as defaults or rules. The slide deck us
 ## 10. Related files
 
 - `source/TMS_demo_script.md`: script of the demo video, scene by scene
-- `video-tms/renders/tms-demo-v4.mp4`: the current video (3:11)
+- `video-tms/renders/tms-demo-v5.mp4`: the current video (3:11)
 - `PROGRESS.md`: how to rebuild the video

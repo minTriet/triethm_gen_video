@@ -45,7 +45,7 @@ def s1(S):
     w += motorbike("s1-m1", 1950, scale=1.2, rider=False) + motorbike("s1-m2", 2230, scale=1.2, rider=False)
     path = f'M1150,{FY+30} H3260'
     w += (f'<path id="s1-flow" d="{path}" pathLength="100" fill="none" stroke="{TMS}" stroke-width="16" stroke-dasharray="0 200"/>')
-    w += fig("s1-a", "wh_m", 200, box=True, pose=CARRY) + fig("s1-b", "wh_f", 1500, flip=True) + fig("s1-c", "wh_m", 900)
+    w += fig("s1-a", "receiver", 200, box=True, pose=CARRY) + fig("s1-b", "checker", 1500, flip=True) + fig("s1-c", "picker", 900)
     body = svg(f'<g id="s1-w">{w}</g>')
     js = fr("#s1-w", 0.3, T[1] + 0.9, {"x": 0}, {"x": -1240}, "sine.inOut")
     js += "tl.set('#s1-a-box',{opacity:1},0);\n"
@@ -62,7 +62,7 @@ def s2(S):
     new = row("s2-new", 16, "<b>SO-1041</b>&nbsp;&nbsp;Lan's Mini Mart" + tag("s2-nt", "New order", WMS), op=0, extra=f"border-color:{WMS};background:#EAF1FC")
     got = row("s2-got", 16, "<b>SO-1041</b>&nbsp;&nbsp;Lan's Mini Mart" + tag("s2-gt", "Received", TMS), op=0, extra=f"border-color:{TMS};background:#E8F5F4")
     old = "".join(row(f"s2-o{i}", 16 + i * 78, f"<b>SO-10{41-i}</b>&nbsp;&nbsp;{n}") for i, n in enumerate(["An Phu Mart", "Bao Cafe", "Minh Store"], 1))
-    body = svg(office_bg() + ground() + fig("s2-w", "wh_f", 470, FY - 34, 1.7, pose=TYPE) + desk(470, w=420))
+    body = svg(office_bg() + ground() + seated("s2-w", "xlct", 470, scale=1.7, w=440))
     body += mon("s2-m1", 110, 170, 740, 420, "Orders", f'<div class="pn">{rows}{new}</div>', "WMS")
     body += mon("s2-m2", 1070, 170, 740, 420, "Incoming orders", f'<div class="pn">{old}{got}</div>')
     body += svg(link("s2-l", 830, 300, 1090, 300, 90))
@@ -72,8 +72,7 @@ def s2(S):
     for i in range(1, 4):
         js += fr(f"#s2-r{i}", t, 0.35, {"y": -78}, {"y": 0})
     js += show("#s2-new", t + 0.15, 0.35, -40) + pop("#s2-nt", t + 0.5)
-    for k in range(9):
-        js += to("#s2-w-foreR", 0.3 + k * .24, .2, "sine.inOut", rotation=58 if k % 2 else 82, svgOrigin="0 0")
+    js += typing("s2-w", .3, 3.2)
     L = S.at(0, .62)
     js += link_js("s2-l", L, 1.3, .35)
     g = L + 1.55
@@ -184,7 +183,7 @@ def s5(S):
     s = 1.3
     cart = st.trolley("s5-k", "Group 1", 6).replace('id="s5-k-code"', 'id="s5-k-code" transform="translate(98,-6)"')
     w += f'<g transform="translate({stops[0]-560},{FY})"><g id="s5-mv"><g transform="translate(76,0) scale({s})">{cart}</g></g></g>'
-    w += fig("s5-w", "wh_m", stops[0] - 560, pose=PUSH, hand=pda_svg("s5-w"))
+    w += fig("s5-w", "picker", stops[0] - 560, pose=PUSH, hand=pda_svg("s5-w"))
     for i, x in enumerate(bx):
         wx = stops[i]; hx, hy = hand_xy(wx, FY, 1.55, -112, -14, "R", 34)
         w += scan(f"s5-l{i}", hx, hy, x, shelf - 32)
@@ -227,7 +226,7 @@ def s6(S):
     w += f'<rect x="370" y="{FY-22}" width="340" height="22" rx="3" fill="{C["pal_r"]}" stroke="{INK}" stroke-width="3"/>'
     pos = [(380, 0), (490, 0), (600, 0), (380, 1), (490, 1), (600, 1), (435, 2), (545, 2)]
     for i, (x, l) in enumerate(pos): w += carton(x, FY - 22 - 82 * (l + 1), 106, 80)
-    w += fig("s6-a", "wh_m", 215, pose={"armR": (-78, -10)}) + fig("s6-b", "wh_f", 880, flip=True, pose=HOLD, hand=pda_svg("s6-b"))
+    w += fig("s6-a", "picker", 215, pose={"armR": (-78, -10)}) + fig("s6-b", "checker", 880, flip=True, pose=HOLD, hand=pda_svg("s6-b"))
     body = svg(w)
     for i, (x, l) in enumerate(pos):
         body += f'<div id="s6-n{i}" class="abs" style="left:{x+25}px;top:{FY-22-82*(l+1)+12}px;width:56px;height:56px;border-radius:50%;background:{INK};color:#fff;font-size:32px;font-weight:900;text-align:center;line-height:56px;opacity:0">{i+1}</div>'
@@ -337,9 +336,9 @@ def s7(S):
            f'<div id="s7-sent" class="btn abs" style="left:{PX}px;top:596px;width:{PW}px;height:72px;line-height:72px;background:{GREEN};opacity:0">Sent to 2 drivers</div>')
     layer = lambda i, h, o=0: f'<div id="{i}" class="abs" style="inset:0;opacity:{o}">{h}</div>'
     content = f'<div class="abs" style="left:0;top:60px;width:{CW}px;height:{CH}px;overflow:hidden">{layer("s7-split", split, 1)}{layer("s7-map", m)}{layer("s7-pa", pa)}{layer("s7-pb", pb)}{layer("s7-pc", pc)}</div>'
-    body = svg(office_bg() + ground() + fig("s7-d", "dispatcher", 165, scale=1.8)) + mon("s7-m", MX, MY, MW, MH, "Trip planning", content) + cursor("s7-c")
+    body = svg(office_bg() + ground() + seated("s7-d", "planner", 165, scale=1.55, w=300)) + mon("s7-m", MX, MY, MW, MH, "Trip planning", content) + cursor("s7-c")
     # ---------------- motion
-    js += pose("s7-d", .3, {"armR": (-112, 6)}, .5)
+    js += typing("s7-d", .4, D - .6)
     g = S.at(0, .62)
     js += pop("#s7-go", g)
     for i, n in enumerate(moto): js += to(f"#s7-c{n}", g + i * .08, .25, "power1.out", backgroundColor="#DDF3E6")
@@ -381,7 +380,7 @@ def s7(S):
     for t in (1, 2): js += to(f"#s7-n{t}", v + (t - 1) * .25, .2, "power2.out", scale=1.14) + to(f"#s7-n{t}", v + .55 + (t - 1) * .25, .25, scale=1)
     b = max(S.at(4, .62), v + 1.2)
     js += to("#s7-c", b - .6, .5, x=ox + PX + 330, y=oy + 640) + press("#s7-c", b) + press("#s7-btn", b)
-    js += fade("#s7-btn", b + .1, 0, .06) + fade("#s7-sent", b + .15, 1, .15) + fade("#s7-c", b + 1.0, 0) + pose("s7-d", b + .2, {"armR": REST["armR"]})
+    js += fade("#s7-btn", b + .1, 0, .06) + fade("#s7-sent", b + .15, 1, .15) + fade("#s7-c", b + 1.0, 0)
     return body, js, [(g, "ping", .2), (c, "ping", .22), (r, "chime", .22), (e, "click-soft", .45), (b, "click-soft", .5)]
 
 
@@ -417,7 +416,7 @@ def s9(S):
     w = sky(gid="s9sky") + skyline(500, 1420) + ground() + warehouse_wall(-200, 760, 40, 420, 440, top=250)
     tx, ts, off = 1405, 1.28, 590
     w += truck("s9-tr", tx, scale=ts, driver=True).replace('id="s9-tr-drv"', 'id="s9-tr-drv" opacity="0"')
-    w += fig("s9-w", "wh_m", 130, pose={"armR": (-70, -10)})
+    w += fig("s9-w", "checker", 130, pose={"armR": (-70, -10)})
     k = 1.25
     big = [(12, -28 - 66, 88, 66), (104, -28 - 66, 88, 66), (58, -28 - 132, 88, 66)]       # on the trolley, for the truck
     hx = 370
@@ -600,7 +599,7 @@ def s13(S):
     shelf = FY - 26 - lh
     w += carton(rx + 30, shelf - 60, 66, 60)
     wx = 1110
-    w += fig("s13-w", "wh_m", 420, pose=HOLD, hand=pda_svg("s13-w"))
+    w += fig("s13-w", "receiver", 420, pose=HOLD, hand=pda_svg("s13-w"))
     w += f'<g id="s13-b">{carton(560, FY-76, 100, 74)}{barcode(584, FY-52, 52, 28)}</g>'
     hx, hy = hand_xy(420, FY, 1.55, -48, -14, "R", 34)
     w += scan("s13-s", hx, hy, 610, FY - 38)
@@ -635,7 +634,7 @@ def s13(S):
 # ================================================================ 14. Closing
 def s14(S):
     T, D = S.T, S.D
-    office = svg(office_bg() + ground() + fig("s14-d", "dispatcher", 260, scale=2.0, grin=True))
+    office = svg(office_bg() + ground() + seated("s14-d", "planner", 262, scale=1.8, w=420, grin=True))
     res = [("Completed", GREEN)] * 12; res[2] = ("Partial", AMBER); res[7] = ("New date", WMS)
     cells = ""
     for i, (r, c) in enumerate(res):
@@ -651,7 +650,7 @@ def s14(S):
     body = f'<div id="s14-off" class="abs" style="inset:0">{office}</div><div id="s14-end" class="abs" style="inset:0;opacity:0">{end}</div>'
     js = ""
     for i in range(12): js += pop(f"#s14-c{i}", .45 + i * .11, .25)
-    js += fade("#s14-d-grin", 1.9, 1, .15) + pose("s14-d", 1.9, {"armR": (-112, 6)}, .4)
+    js += fade("#s14-d-grin", 1.9, 1, .15) + typing("s14-d", .4, 1.8)
     x = max(S.at(0, .72), 3.2)
     js += fade("#s14-end", x, 1, .7) + fade("#s14-off", x + .7, 0, .05)
     js += fr("#s14-sun", x, D - x, {"y": -60}, {"y": 60}, "none")

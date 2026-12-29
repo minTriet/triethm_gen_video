@@ -2,7 +2,7 @@
 SVG is drawn in 1920x1080 scene pixels; UI (monitors, phones) is HTML on top."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import C, FONT, REST, stick, walk_js, pose_js, pda_svg, font_css, hair_svg
+from kit import C, FONT, REST, TYPE, stick, walk_js, pose_js, pda_svg, font_css
 import stage as st
 from stage import carton, check, barcode, hand_xy
 
@@ -11,7 +11,6 @@ WMS, TMS = C["blue"], "#0B7A75"          # the two systems keep one colour each,
 AMBER, GREEN, RED, ORANGE = "#B45309", "#17803F", C["red"], "#F57C1F"
 CARRY = {"armL": (34, -104), "armR": (-34, 104)}
 HOLD = {"armR": (-30, -80)}              # phone / scanner held up
-TYPE = {"armL": (22, -70), "armR": (-22, 70)}
 PUSH = {"armL": (-52, -22), "armR": (-60, -14)}
 
 CSS = f"""
@@ -204,9 +203,10 @@ def shop(x, w, name, awn="#E8618C", y=FY, h=560):
 def truck(tid, x, y=FY, scale=1.5, driver=False, flip=False):
     t = st.truck(tid + "-t").replace(f'fill="{C["blue"]}"', 'fill="#F3F6FA"')
     if driver:
-        hair = f'<path d="M-20,-128 Q-24,-150 0,-151 Q24,-150 20,-128 Q17,-139 7,-140 Q-8,-141 -20,-128 Z" fill="#9AA3AE" stroke="{INK}" stroke-width="3"/>'
+        hat = (f'<path d="M-19,-133 Q-19,-152 0,-153 Q19,-152 19,-133 Z" fill="#8C96A3" stroke="{INK}" stroke-width="3"/>'
+               f'<line x1="-24" y1="-133" x2="24" y2="-133" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>')
         t += (f'<g id="{tid}-drv"><g transform="translate(336,-66) scale(.56)"><circle cx="0" cy="-127" r="19" fill="#fff" stroke="{INK}" stroke-width="5"/>'
-              f'<circle cx="1" cy="-129" r="2.8" fill="{INK}"/><circle cx="12" cy="-129" r="2.8" fill="{INK}"/><path d="M0,-119 Q6,-114 12,-120" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>{hair}</g></g>')
+              f'<circle cx="1" cy="-129" r="2.8" fill="{INK}"/><circle cx="12" cy="-129" r="2.8" fill="{INK}"/><path d="M0,-119 Q6,-114 12,-120" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>{hat}</g></g>')
     door = f'<g id="{tid}-door" transform="scale(0,1)"><path d="M0,-226 L-58,-240 L-58,-30 L0,-40 Z" fill="#DDE4EC" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/></g>'
     f = "-" if flip else ""
     return f'<g transform="translate({x},{y})"><g id="{tid}"><g transform="scale({f}{scale},{scale})">{t}{door}</g></g></g>'
@@ -290,3 +290,17 @@ def scan(lid, x1, y1, x2, y2):
 
 
 scan_js = st.laser_js
+
+
+def typing(fid, t0, t1):
+    """Hands on the keyboard (pose TYPE)."""
+    return "".join(to(f"#{fid}-fore{'RL'[k % 2]}", t0 + k * .22, .18, "sine.inOut", rotation=(112 if (k // 2) % 2 else 122) * (1 if k % 2 == 0 else -1), svgOrigin="0 0") for k in range(int((t1 - t0) / .22)))
+
+
+def seated(fid, role, x, y=FY, scale=1.6, w=340, grin=False):
+    """Data entry (xlct) and dispatcher (planner) share this look: blue shirt, no hat, hands on the keyboard."""
+    g = fig(fid, role, x, y - 124 + 72 * scale, scale, pose=TYPE, grin=grin)
+    for leg in ("legL", "legR"): g = g.replace(f'id="{fid}-{leg}"', f'id="{fid}-{leg}" opacity="0"')
+    g = g.replace('<ellipse cx="0" cy="3" rx="30" ry="6" fill="#000" opacity="0.10"/>', "")
+    kb = f'<rect x="{x-52}" y="{y-112}" width="104" height="10" rx="4" fill="#E3E8EF" stroke="{INK}" stroke-width="2.5"/>'
+    return g + desk(x, y, w) + f'<rect x="{x+w/2-101}" y="{y-179}" width="86" height="56" rx="3" fill="#7FD3FF"/>' + kb
